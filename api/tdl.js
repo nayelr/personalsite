@@ -19,7 +19,7 @@ async function redis(command) {
   if (!url || !token) throw new Error('storage unavailable');
   const response = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(command), signal: AbortSignal.timeout(8000) });
   const data = await response.json();
-  if (!response.ok || data.error) throw new Error('storage unavailable');
+  if (!response.ok || data.error) { console.error('TDL storage response', response.status, data.error || 'request failed'); throw new Error('storage unavailable'); }
   return data.result;
 }
 module.exports = async (request, response) => {
@@ -63,5 +63,5 @@ module.exports = async (request, response) => {
     const values = Array.isArray(stored) ? stored.filter((_, i) => i % 2) : Object.values(stored || {});
     const tasks = values.map(t => typeof t === 'string' ? JSON.parse(t) : t).sort((a,b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
     return response.status(200).json({tasks});
-  } catch { return response.status(503).json({error:'sync temporarily unavailable; your changes will retry'}); }
+  } catch (error) { console.error('TDL sync failed', error.name, error.message); return response.status(503).json({error:'sync temporarily unavailable; your changes will retry'}); }
 };
