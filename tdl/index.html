@@ -21,6 +21,7 @@
     :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
     ::selection { background: #c4d3e5; }
     input { caret-color: var(--blue); }
+    #entry-form { margin-top: 48px; }
     form { display: flex; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
     #new-task, #password { min-width: 0; flex: 1; border: 0; background: transparent; padding: 10px 0; border-radius: 0; }
     #new-task::placeholder, #password::placeholder { color: var(--muted); opacity: 1; }
@@ -54,7 +55,7 @@
   </style>
 </head>
 <body>
-<main id="gate"><a href="/">back to nayel</a><h1>private.</h1><p class="intro">a little space of my own.</p><form id="entry-form"><label for="password" class="sr-only">password</label><input id="password" type="password" placeholder="password" autocomplete="off" aria-describedby="entry-message"><button class="add" type="submit">enter password</button></form><p id="entry-message" role="status"></p></main>
+<main id="gate"><a href="/">back to nayel</a><form id="entry-form"><label for="password" class="sr-only">password</label><input id="password" type="password" placeholder="password" autocomplete="off" aria-describedby="entry-message"><button class="add" type="submit">enter password</button></form><p id="entry-message" role="status"></p></main>
 <main id="list" hidden>
   <a href="/">back to nayel</a>
   <h1>to do</h1>
