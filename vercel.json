@@ -106,6 +106,14 @@
       "dest": "/evals/index.html"
     },
     {
+      "src": "/api/tdl",
+      "dest": "/api/tdl.js"
+    },
+    {
+      "src": "/tdl/?",
+      "dest": "/tdl/index.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/$1"
     }

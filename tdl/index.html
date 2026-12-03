@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>to do — nayel rehman</title>
+  <meta name="description" content="a simple place to put things you need to do.">
+  <link rel="icon" href="/public/favicon.ico">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; --paper: #e8e4dc; --ink: #2a2a2a; --muted: #655f55; --blue: #35659f; --line: #c8c1b5; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Instrument Serif', Georgia, serif; font-size: 22px; }
+    main { width: min(100% - 48px, 640px); margin: 72px auto; }
+    a { color: var(--blue); text-decoration: none; text-underline-offset: 4px; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: clamp(56px, 10vw, 80px); font-weight: 400; margin: 48px 0 8px; line-height: 1; }
+    .intro { margin: 0 0 36px; color: var(--muted); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+    ::selection { background: #c4d3e5; }
+    input { caret-color: var(--blue); }
+    form { display: flex; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+    #new-task, #password { min-width: 0; flex: 1; border: 0; background: transparent; padding: 10px 0; border-radius: 0; }
+    #new-task::placeholder, #password::placeholder { color: var(--muted); opacity: 1; }
+    .add { border: 0; background: var(--ink); color: var(--paper); border-radius: 4px; padding: 8px 22px; }
+    .add:hover { background: #45413b; }
+    .add:disabled { opacity: .45; cursor: default; }
+    .toolbar, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 18px; color: var(--muted); }
+    .toolbar { margin: 24px 0 8px; flex-wrap: wrap; }
+    .filters { display: flex; gap: 4px; }
+    .filters button, .text-button { border: 0; background: transparent; padding: 10px 8px; min-height: 44px; }
+    .filters button { color: var(--muted); }
+    .filters button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; }
+    .filters button:hover, .text-button:hover { color: var(--blue); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); min-height: 64px; padding: 8px 0; }
+    li label { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; cursor: pointer; padding: 10px 0; }
+    li input { width: 20px; height: 20px; accent-color: var(--blue); flex-shrink: 0; margin: 0; cursor: pointer; }
+    li span { overflow-wrap: anywhere; line-height: 1.4; }
+    li.done span { color: var(--muted); text-decoration: line-through; }
+    .delete { width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; flex-shrink: 0; border-radius: 4px; }
+    .delete:hover { background: #dcd6cc; color: var(--ink); }
+    .empty { padding: 38px 0; color: var(--muted); text-align: center; }
+    footer { margin-top: 24px; flex-wrap: wrap; align-items: flex-start; }
+    footer p { margin: 10px 0; }
+    .text-button { color: var(--blue); padding-right: 0; }
+    #notice { font-size: 18px; color: var(--muted); margin-top: 20px; }
+    #undo { margin-left: 8px; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 480px) { main { margin: 32px auto; width: calc(100% - 40px); } h1 { margin-top: 40px; } .toolbar { gap: 4px; } .filters button { padding-inline: 7px; } footer { gap: 0; } }
+  </style>
+</head>
+<body>
+<main id="gate"><a href="/">back to nayel</a><h1>private.</h1><p class="intro">a little space of my own.</p><form id="entry-form"><label for="password" class="sr-only">password</label><input id="password" type="password" placeholder="password" autocomplete="off" aria-describedby="entry-message"><button class="add" type="submit">enter password</button></form><p id="entry-message" role="status"></p></main>
+<main id="list" hidden>
+  <a href="/">back to nayel</a>
+  <h1>to do</h1>
+  <p class="intro">one thing at a time.</p>
+  <form id="add-form">
+    <label for="new-task" class="sr-only">new task</label>
+    <input id="new-task" placeholder="what needs doing?" maxlength="500" autocomplete="off" required>
+    <button class="add" type="submit" disabled>add</button>
+  </form>
+  <div class="toolbar">
+    <span id="count" aria-live="polite"></span>
+    <div class="filters" role="group" aria-label="show tasks">
+      <button type="button" data-filter="all" aria-pressed="true">all</button>
+      <button type="button" data-filter="active" aria-pressed="false">to do</button>
+      <button type="button" data-filter="done" aria-pressed="false">done</button>
+    </div>
+  </div>
+  <ul id="tasks" aria-label="tasks"></ul>
+  <p class="empty" id="empty"></p>
+  <footer><p><span id="sync" role="status">connecting…</span></p><button class="text-button" id="clear" type="button" hidden>clear done</button></footer>
+  <div id="notice" role="status"><span id="message"></span><button id="undo" class="text-button" type="button" hidden>undo</button></div>
+  <noscript>enable JavaScript to use and save your to-do list.</noscript>
+</main>
+<script src="/tdl/app.js"></script>
+</body>
+</html>
