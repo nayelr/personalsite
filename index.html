@@ -169,6 +169,7 @@
         -webkit-user-select: all;
       }
 
+      #profile-img[src="./public/cactus-capital-news.png"],
       #profile-img[src="./public/us-flag.png"] {
         object-fit: scale-down;
       }
@@ -465,9 +466,9 @@
           </p>
 
           <p>
-            previously, i kept the doctor away @
+            previously, i interned @
             <a
-              href="https://orchard.ai"
+              href="https://orchard.ai/"
               target="_blank"
               rel="noopener"
               data-hover-img="./public/orchard.jpg"
@@ -475,6 +476,15 @@
             >
               orchard
             </a>
+            and ran a
+            <a
+              href="https://cactuscapital.org/"
+              target="_blank"
+              rel="noopener"
+              data-hover-img="./public/cactus-capital-news.png"
+              data-hover-caption="featured in local news"
+              data-hover-alt="Loudoun Now article about Cactus Capital's student microgrants"
+            >microgrant fund</a>
           </p>
 
           <p>
@@ -747,7 +757,7 @@
             syncLine;
         });
 
-        async function setImage(src, label) {
+        async function setImage(src, label, alt) {
           if (src === shownSrc) return;
           shownSrc = src;
           if (img.getAttribute("src") !== src) {
@@ -764,7 +774,7 @@
           }
           caption.hidden = src !== defaultImg;
           photoCaption.hidden = src === defaultImg;
-          img.alt = src === "./public/us-flag.png" ? "United States flag" : "nayel rehman";
+          img.alt = alt || (src === "./public/us-flag.png" ? "United States flag" : "nayel rehman");
           photoCaption.textContent = label;
         }
 
@@ -772,6 +782,7 @@
           setImage(
             el.getAttribute("data-hover-img"),
             el.getAttribute("data-hover-caption") || "",
+            el.getAttribute("data-hover-alt"),
           );
         }
 
