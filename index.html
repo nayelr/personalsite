@@ -133,18 +133,18 @@
 
       .main-container {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+        grid-template-columns: minmax(0, 1fr) clamp(16rem, 30vw, 22rem);
         align-content: center;
         align-items: start;
-        gap: clamp(2rem, 5vw, 5rem);
-        max-width: 62rem;
+        gap: clamp(1.75rem, 3.5vw, 3rem);
+        max-width: 66rem;
         min-height: 100svh;
         margin: 0 auto;
         padding: 4rem 2rem;
       }
 
       h1 {
-        font-size: clamp(2rem, 3vw, 2.65rem);
+        font-size: clamp(2.125rem, 3.75vw, 2.85rem);
         line-height: 1.15;
         letter-spacing: -0.04em;
         font-weight: 400;
@@ -152,7 +152,7 @@
       }
 
       .bio {
-        font-size: 1rem;
+        font-size: 1.0625rem;
         line-height: 1.65;
       }
 
@@ -305,7 +305,7 @@
         }
 
         .image-container {
-          width: min(100%, 15rem);
+          width: min(100%, 19rem);
         }
       }
 
