@@ -454,10 +454,56 @@
         .bio a { scroll-margin-top: min(36svh, 17rem); }
       }
 
+      @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+      }
+
+      .intro-page { position: relative; }
+      .intro-page .main-container { padding-bottom: 5rem; }
+
+      .facts-link {
+        position: absolute;
+        right: max(1.25rem, env(safe-area-inset-right));
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 44px;
+        padding: 0 1rem;
+        border: 1px solid #ada79d;
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      .facts-link:hover, .facts-link:focus-visible { border-color: currentColor; }
+
+      .facts-page {
+        min-height: 100svh;
+        border-top: 1px solid #cbc5bb;
+        padding: clamp(4rem, 12vh, 8rem) clamp(1.25rem, 6vw, 2rem);
+      }
+      .facts-inner { max-width: 62rem; margin-inline: auto; }
+      .facts-inner h2 {
+        margin: 0 0 3rem;
+        font-size: clamp(2.125rem, 3.75vw, 2.85rem);
+        font-weight: 400;
+        letter-spacing: -0.04em;
+      }
+      .facts-inner h3 {
+        max-width: 32rem;
+        margin: 2.5rem 0 0;
+        padding-top: 1rem;
+        border-top: 1px solid #cbc5bb;
+        font-size: 1.125rem;
+        font-weight: 400;
+      }
     </style>
   </head>
   <body>
-    <main class="main-container">
+    <main>
+    <div class="intro-page">
+      <div class="main-container">
       <div class="content">
         <h1>
           <button type="button" class="name-nayel" id="name-nayel" aria-description="pronounced like the river">nayel<svg class="name-ink name-underline" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
@@ -732,6 +778,16 @@
           <p class="image-caption grants-caption">from emergent ventures, openai, &amp; the 1517 fund</p>
         </div>
       </div>
+      </div>
+      <a class="facts-link" href="#fun-facts">fun facts <span aria-hidden="true">↓</span></a>
+    </div>
+    <section class="facts-page" id="fun-facts" aria-labelledby="facts-title" tabindex="-1">
+      <div class="facts-inner">
+        <h2 id="facts-title">fun facts</h2>
+        <h3>favorite songs</h3>
+        <h3>quotes</h3>
+      </div>
+    </section>
     </main>
 
     <div class="name-tooltip" id="hover-tip"></div>
