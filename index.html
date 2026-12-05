@@ -342,6 +342,15 @@
           top: 100%;
           width: 100%;
         }
+
+        /* Anchor the caption below the centered 1600 × 832 flag in its 3:4 frame. */
+        .image-frame:not(.money-active):has(img[src="./public/us-flag.png"]) + .caption-area {
+          top: calc(50% + 19.5%);
+        }
+
+        .image-frame:not(.money-active):has(img[src="./public/us-flag.png"]) + .caption-area #photo-caption {
+          margin-top: 0.375rem;
+        }
       }
 
       .sync-caption {
@@ -404,6 +413,10 @@
           gap: 1rem;
           padding: 0.75rem 0;
           background: #e8e4dc;
+        }
+
+        .image-container:has(.image-frame:not(.money-active) img[src="./public/us-flag.png"]) {
+          column-gap: 0.375rem;
         }
 
         .caption-area { align-items: center; }
