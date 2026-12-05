@@ -234,10 +234,6 @@
         align-items: center;
       }
 
-      #profile-img[src="./public/uiuc.jpg"] {
-        aspect-ratio: 6 / 5;
-      }
-
       #profile-img[src="./public/cactus-capital-news.png"] {
         aspect-ratio: 1224 / 702;
         object-fit: cover;
@@ -375,11 +371,6 @@
           position: absolute;
           top: 100%;
           width: 100%;
-        }
-
-        /* Centered 6:5 photo inside the 3:4 preview frame. */
-        .image-frame:has(img[src="./public/uiuc.jpg"]) + .caption-area {
-          top: 81.25%;
         }
 
         .image-frame:has(img[src="./public/cactus-capital-news.png"]) + .caption-area {
