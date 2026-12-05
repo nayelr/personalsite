@@ -104,7 +104,56 @@
       }
 
       .name-nayel {
-        cursor: default;
+        position: relative;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+      }
+
+      .name-ink {
+        position: absolute;
+        pointer-events: none;
+        overflow: visible;
+        color: #466995;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+      }
+
+      .name-ring {
+        inset: -5% -9%;
+        width: 118%;
+        height: 110%;
+      }
+
+      .name-note {
+        bottom: calc(100% + 0.22rem);
+        left: 0.2rem;
+        width: 10rem;
+        height: auto;
+        transform: rotate(-2deg);
+        transform-origin: left bottom;
+      }
+
+      .annotating .name-ink { opacity: 1; }
+      .annotating .name-ink path {
+        stroke-dasharray: 1;
+        animation: draw-ink var(--duration, 180ms) ease-out var(--delay, 0ms) both;
+      }
+
+      @keyframes draw-ink {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .annotating .name-ink path { animation: none; }
       }
 
       .name-tooltip {
@@ -447,8 +496,32 @@
     <main class="main-container">
       <div class="content">
         <h1>
-          <span class="name-nayel" id="name-nayel">nayel</span
-          ><span id="name-rest"> rehman</span>
+          <button type="button" class="name-nayel" id="name-nayel" aria-description="pronounced like the river">nayel<svg class="name-ink name-ring" viewBox="0 0 130 54" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" style="--duration: 480ms" stroke-width="1.7" d="M104 5C71 -1 9 4 4 25C-2 44 33 53 73 50C104 49 128 40 127 23C125 11 111 5 94 4" />
+              </svg><svg class="name-ink name-note" viewBox="0 0 200 19" stroke-width="1.35" aria-hidden="true">
+                <path transform="translate(1 0)" style="--delay: 480ms" pathLength="1" d="M2 6Q2 10 0 17M2 9Q7 2 8 7Q9 11 3 12" />
+                <path transform="translate(9.8 0)" style="--delay: 550ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
+                <path transform="translate(17.6 0)" style="--delay: 620ms" pathLength="1" d="M6 6Q2 4 1 9Q0 14 5 12Q8 11 7 7L6 6" />
+                <path transform="translate(26.400000000000002 0)" style="--delay: 690ms" pathLength="1" d="M1 12L2 6L2 10Q8 2 8 7L7 12" />
+                <path transform="translate(36.2 0)" style="--delay: 760ms" pathLength="1" d="M6 6Q2 4 1 9Q0 14 5 12Q8 11 7 7L6 6" />
+                <path transform="translate(45 0)" style="--delay: 830ms" pathLength="1" d="M2 6Q-1 17 5 11L8 6L7 12" />
+                <path transform="translate(54.8 0)" style="--delay: 900ms" pathLength="1" d="M1 12L2 6L2 10Q8 2 8 7L7 12" />
+                <path transform="translate(64.6 0)" style="--delay: 970ms" pathLength="1" d="M7 6Q3 4 1 9Q0 15 7 11" />
+                <path transform="translate(73.39999999999999 0)" style="--delay: 1040ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(82.19999999999999 0)" style="--delay: 1110ms" pathLength="1" d="M7 7Q2 3 1 10Q1 15 6 10L9 1L7 12" />
+                <path transform="translate(96.99999999999999 0)" style="--delay: 1180ms" pathLength="1" d="M1 12Q6 3 4 1Q2 0 1 8Q0 14 4 11" />
+                <path transform="translate(102.79999999999998 0)" style="--delay: 1250ms" pathLength="1" d="M2 6L1 12M3 2L3.2 2.2" />
+                <path transform="translate(107.59999999999998 0)" style="--delay: 1320ms" pathLength="1" d="M1 12L4 1M7 6L2 9L7 13" />
+                <path transform="translate(116.39999999999998 0)" style="--delay: 1390ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(130.2 0)" style="--delay: 1460ms" pathLength="1" d="M4 2L2 10Q1 14 5 11M0 7L6 6" />
+                <path transform="translate(137 0)" style="--delay: 1530ms" pathLength="1" d="M1 12L4 1L2 10Q9 2 8 8L7 12" />
+                <path transform="translate(146.8 0)" style="--delay: 1600ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(160.60000000000002 0)" style="--delay: 1670ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
+                <path transform="translate(168.40000000000003 0)" style="--delay: 1740ms" pathLength="1" d="M2 6L1 12M3 2L3.2 2.2" />
+                <path transform="translate(173.20000000000005 0)" style="--delay: 1810ms" pathLength="1" d="M1 6Q1 10 3 13Q6 10 8 5" />
+                <path transform="translate(182.00000000000006 0)" style="--delay: 1880ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(190.80000000000007 0)" style="--delay: 1950ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
+              </svg></button><span id="name-rest"> rehman</span>
         </h1>
         <p class="hover-hint" id="hover-hint">hover the links</p>
         <div class="bio">
@@ -693,7 +766,6 @@
       </div>
     </main>
 
-    <div class="name-tooltip" id="name-tooltip">pronounced like the river</div>
     <div class="name-tooltip" id="hover-tip"></div>
 
     <script>
@@ -719,23 +791,23 @@
       })();
 
       (function () {
-        var nameEl = document.getElementById("name-nayel");
-        var tooltip = document.getElementById("name-tooltip");
-        var offsetY = -12;
-
-        if (nameEl && tooltip) {
-          nameEl.addEventListener("mouseenter", function () {
-            tooltip.classList.add("visible");
-          });
-          nameEl.addEventListener("mouseleave", function () {
-            tooltip.classList.remove("visible");
-          });
-          nameEl.addEventListener("mousemove", function (e) {
-            tooltip.style.left = e.clientX + "px";
-            tooltip.style.top = e.clientY + offsetY + "px";
-            tooltip.style.transform = "translate(-50%, -100%)";
-          });
+        var name = document.getElementById("name-nayel");
+        var hideTimer;
+        function annotate() {
+          clearTimeout(hideTimer);
+          name.classList.remove("annotating");
+          void name.offsetWidth;
+          name.classList.add("annotating");
+          hideTimer = setTimeout(function () { name.classList.remove("annotating"); }, 6500);
         }
+        annotate();
+        name.addEventListener("pointerenter", function (event) {
+          if (event.pointerType === "mouse") annotate();
+        });
+        name.addEventListener("focus", function () {
+          if (name.matches(":focus-visible")) annotate();
+        });
+        name.addEventListener("click", annotate);
       })();
 
       (function () {
