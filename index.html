@@ -212,13 +212,23 @@
         font-size: 0.86em;
         white-space: nowrap;
         color: transparent;
-        text-shadow: 0 0 0.23em rgba(42, 42, 42, 0.58);
+        position: relative;
         user-select: all;
         -webkit-user-select: all;
       }
 
+      .redacted::before {
+        content: "";
+        position: absolute;
+        inset: 32% 2%;
+        background: rgba(42, 42, 42, 0.36);
+        border-radius: 50%;
+        filter: blur(0.2em);
+        pointer-events: none;
+      }
+
       /* The article ends just above the ads on the supplied newspaper page. */
-      .image-frame:has(img[src="./public/cactus-capital-news.png"]) {
+      .image-frame {
         aspect-ratio: 3 / 4;
         display: grid;
         align-items: center;
@@ -230,9 +240,13 @@
         object-position: top;
       }
 
-      #profile-img[src="./public/spotify-wrapped-2026.png"],
-      #profile-img[src="./public/us-flag.png"] {
-        object-fit: scale-down;
+      #profile-img[src="./public/us-flag.png"],
+      #profile-img[src="./public/spotify-wrapped-2026.png"] {
+        aspect-ratio: auto;
+      }
+
+      #profile-img[src="./public/spotify-wrapped-2026.png"] {
+        width: 75%;
       }
 
       .redacted::selection {
@@ -319,6 +333,7 @@
       }
 
       .image-caption {
+        text-align: left;
         margin: 0.7rem 0 0;
         color: #605d58;
         font-size: 0.8rem;
@@ -430,6 +445,10 @@
         }
 
         .caption-area { align-items: center; }
+        #profile-img[src="./public/spotify-wrapped-2026.png"] {
+          justify-self: end;
+        }
+
         .image-caption { margin: 0; }
         .bio a { scroll-margin-top: min(36svh, 17rem); }
       }
