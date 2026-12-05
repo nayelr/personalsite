@@ -35,7 +35,7 @@
 
       html,
       body {
-        overflow-x: hidden;
+        overflow-x: clip;
         width: 100%;
       }
 
@@ -135,7 +135,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) clamp(16rem, 30vw, 22rem);
         align-content: center;
-        align-items: start;
+        align-items: center;
         gap: clamp(1.75rem, 3.5vw, 3rem);
         max-width: 66rem;
         min-height: 100svh;
@@ -324,18 +324,64 @@
         font-size: 0.72rem;
       }
 
+      .hover-hint.touch-hint {
+        opacity: 1;
+        transform: none;
+        animation: none;
+        color: #605d58;
+      }
+
+      .bio .touch-selected {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      @media (hover: none) {
+        .name-tooltip { display: none; }
+      }
+
+      @media (hover: none) and (orientation: landscape) and (max-height: 32rem) and (min-width: 46.001rem) {
+        .main-container {
+          grid-template-columns: minmax(0, 1fr) min(42svh, 15rem);
+          padding-block: 1rem;
+        }
+        .image-container {
+          position: sticky;
+          align-self: start;
+          top: 1rem;
+        }
+      }
+
       @media (max-width: 46rem) {
         .main-container {
           grid-template-columns: minmax(0, 1fr);
-          align-content: start;
-          gap: 2rem;
-          max-width: 34rem;
-          padding: 3rem 1.5rem;
+          align-content: center;
+          gap: 0;
+          max-width: 32rem;
+          padding: 2rem clamp(1.25rem, 6vw, 2rem);
         }
 
+        .content { display: contents; }
+        h1 { margin: 0; }
+        .hover-hint { order: 2; margin: 0.5rem 0 0.75rem; }
+        .bio { order: 3; }
+        .social-links { order: 4; margin-top: 0.8rem; }
+
         .image-container {
-          width: min(100%, 19rem);
+          order: 1;
+          position: sticky;
+          top: 0;
+          z-index: 2;
+          display: grid;
+          grid-template-columns: minmax(0, min(46%, 23svh, 11rem)) minmax(0, 1fr);
+          align-items: center;
+          gap: 1rem;
+          padding: 0.75rem 0;
+          background: #e8e4dc;
         }
+
+        .image-caption { margin: 0; }
+        .bio a { scroll-margin-top: min(36svh, 17rem); }
       }
 
     </style>
@@ -434,7 +480,7 @@
 
           <p>
             i've received over
-            <a id="grants-link">$50k in grants</a>
+            <a id="grants-link" href="https://www.mercatus.org/emergent-ventures" target="_blank" rel="noopener">$50k in grants</a>
             for my projects
           </p>
 
@@ -444,7 +490,6 @@
               href="./globe.html"
               data-hover-img="./public/travel.jpg"
               data-hover-caption="lake matheson, new zealand"
-              data-allow-nav="true"
             >
               traveling with family
             </a>
@@ -453,7 +498,6 @@
               href="./bench.html"
               data-hover-img="./public/gym.jpg"
               data-hover-caption="bumping taylor swift"
-              data-allow-nav="true"
             >
               weightlifting
             </a>
@@ -691,31 +735,42 @@
           );
         }
 
-        var canHover =
-          !window.matchMedia || window.matchMedia("(hover: hover)").matches;
-
-        // Hovering a link swaps in its image, and it stays.
-        // On touch devices, tapping swaps the image instead of navigating.
-        var hoverLinks = document.querySelectorAll("a[data-hover-img]");
-        hoverLinks.forEach(function (link) {
-          link.addEventListener("mouseenter", function () {
-            showFrom(link);
-          });
-          if (!canHover && !link.getAttribute("data-allow-nav")) {
-            link.addEventListener("click", function (e) {
-              e.preventDefault();
-              showFrom(link);
-            });
-          }
+        var selected = null;
+        var touchInput = false;
+        document.addEventListener("pointerdown", function (e) {
+          touchInput = e.pointerType === "touch" || e.pointerType === "pen";
         });
 
-        // Hovering the name brings the default photo back.
-        var nameHeading = document.querySelector("h1");
-        if (nameHeading) {
-          nameHeading.addEventListener("mouseenter", function () {
-            setImage(defaultImg, "");
-          });
+        function select(link) {
+          if (selected) selected.classList.remove("touch-selected");
+          selected = link;
+          if (selected) selected.classList.add("touch-selected");
         }
+
+        document.querySelectorAll(".bio a").forEach(function (link) {
+          if (link.hasAttribute("data-hover-img")) {
+            link.addEventListener("pointerenter", function (e) {
+              if (e.pointerType === "mouse") showFrom(link);
+            });
+          }
+          link.addEventListener("click", function (e) {
+            if (!touchInput || !e.detail || e.metaKey || e.ctrlKey) return;
+            if (selected === link) return;
+            select(link);
+            e.preventDefault();
+            if (link.hasAttribute("data-hover-img")) showFrom(link);
+          });
+        });
+
+        var nameHeading = document.querySelector("h1");
+        function resetPhoto() {
+          select(null);
+          setImage(defaultImg, "");
+        }
+        nameHeading.addEventListener("pointerenter", function (e) {
+          if (e.pointerType === "mouse") resetPhoto();
+        });
+        nameHeading.addEventListener("click", resetPhoto);
       })();
 
       (function () {
@@ -883,8 +938,10 @@
         ];
         var funderIdx = 0;
         grants.addEventListener("click", function (e) {
+          var previewOnly = e.defaultPrevented;
           e.preventDefault();
-          if (!canHover) start();
+          if (!canHover || previewOnly) start();
+          if (previewOnly) return;
           window.open(funders[funderIdx], "_blank");
           funderIdx = (funderIdx + 1) % funders.length;
         });
@@ -894,10 +951,13 @@
           .querySelectorAll("a[data-hover-img]")
           .forEach(function (link) {
             link.addEventListener("mouseenter", stop);
-            if (!canHover) link.addEventListener("click", stop);
+            link.addEventListener("click", stop);
           });
         var nameHeading = document.querySelector("h1");
-        if (nameHeading) nameHeading.addEventListener("mouseenter", stop);
+        if (nameHeading) {
+          nameHeading.addEventListener("mouseenter", stop);
+          nameHeading.addEventListener("click", stop);
+        }
       })();
 
       (function () {
@@ -909,7 +969,10 @@
 
         var canHover =
           !window.matchMedia || window.matchMedia("(hover: hover)").matches;
-        if (hint && !canHover) hint.textContent = "tap the links";
+        if (hint && !canHover) {
+          hint.textContent = "tap to preview · tap again to open";
+          hint.classList.add("touch-hint");
+        }
 
         var dismissed = false;
         function dismiss() {
