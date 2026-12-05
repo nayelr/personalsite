@@ -169,7 +169,19 @@
         -webkit-user-select: all;
       }
 
-      #profile-img[src="./public/cactus-capital-news.png"],
+      /* The article ends just above the ads on the supplied newspaper page. */
+      .image-frame:has(img[src="./public/cactus-capital-news.png"]) {
+        aspect-ratio: 3 / 4;
+        display: grid;
+        align-items: center;
+      }
+
+      #profile-img[src="./public/cactus-capital-news.png"] {
+        aspect-ratio: 1224 / 702;
+        object-fit: cover;
+        object-position: top;
+      }
+
       #profile-img[src="./public/us-flag.png"] {
         object-fit: scale-down;
       }
@@ -342,6 +354,10 @@
           position: absolute;
           top: 100%;
           width: 100%;
+        }
+
+        .image-frame:has(img[src="./public/cactus-capital-news.png"]) + .caption-area {
+          top: calc(50% + 21.51%);
         }
 
         /* Anchor the caption below the centered 1600 × 832 flag in its 3:4 frame. */
