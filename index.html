@@ -425,6 +425,12 @@
           </p>
 
           <p>
+            currently, i'm a partner @
+            <a href="http://dormroomfund.com/" target="_blank" rel="noopener">drf</a>
+            and mts @ stealth
+          </p>
+
+          <p>
             previously, i kept the doctor away @
             <a
               href="https://orchard.ai"
@@ -752,7 +758,7 @@
           if (selected) selected.classList.add("touch-selected");
         }
 
-        document.querySelectorAll(".bio a").forEach(function (link) {
+        document.querySelectorAll(".bio a[data-hover-img], #grants-link").forEach(function (link) {
           if (link.hasAttribute("data-hover-img")) {
             link.addEventListener("pointerenter", function (e) {
               if (e.pointerType === "mouse") showFrom(link);
