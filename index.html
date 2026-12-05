@@ -25,7 +25,7 @@
     <link rel="manifest" href="/public/site.webmanifest" />
     <link rel="icon" href="/public/favicon.ico" type="image/x-icon" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&amp;family=Libre+Baskerville:wght@400;700&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&amp;display=swap"
       rel="stylesheet"
     />
     <style>
@@ -118,7 +118,7 @@
         position: absolute;
         pointer-events: none;
         overflow: visible;
-        color: #466995;
+        color: #ad3433;
         fill: none;
         stroke: currentColor;
         stroke-linecap: round;
@@ -126,23 +126,20 @@
         opacity: 0;
       }
 
-      .name-ring {
-        top: -15%;
-        left: -18%;
-        width: 133%;
-        height: 130%;
+      .name-underline {
+        top: 100%;
+        left: -2%;
+        width: 104%;
+        height: 0.45rem;
       }
 
       .name-note {
-        bottom: calc(115% + 0.1rem);
+        top: calc(100% + 0.75rem);
         left: 0;
-        width: max-content;
-        color: #ad3433;
-        font: 500 1.4rem/1.1 "Caveat", cursive;
-        letter-spacing: normal;
-        white-space: nowrap;
-        transform: rotate(-2deg);
-        transform-origin: left bottom;
+        width: 11.5rem;
+        height: auto;
+        transform: rotate(-1deg);
+        transform-origin: left center;
       }
 
       .annotating .name-ink { opacity: 1; }
@@ -151,22 +148,13 @@
         animation: draw-ink var(--duration, 180ms) ease-out var(--delay, 0ms) both;
       }
 
-      .annotating .name-note {
-        animation: write-note 1.35s linear 480ms both;
-      }
-
-      @keyframes write-note {
-        from { clip-path: inset(-15% 100% -15% -2%); }
-        to { clip-path: inset(-15% -2% -15% -2%); }
-      }
-
       @keyframes draw-ink {
         from { stroke-dashoffset: 1; }
         to { stroke-dashoffset: 0; }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .annotating .name-ink path, .annotating .name-note { animation: none; }
+        .annotating .name-ink path { animation: none; }
       }
 
       .name-tooltip {
@@ -210,7 +198,7 @@
         line-height: 1.15;
         letter-spacing: -0.04em;
         font-weight: 400;
-        margin: 0 0 2rem;
+        margin: 0 0 2.5rem;
       }
 
       .bio {
@@ -421,7 +409,7 @@
         }
 
         .content { display: contents; }
-        h1 { margin: 0; }
+        h1 { margin: 0 0 2.5rem; }
         .bio { order: 3; }
         .social-links { order: 4; margin-top: 0.8rem; }
 
@@ -453,9 +441,32 @@
     <main class="main-container">
       <div class="content">
         <h1>
-          <button type="button" class="name-nayel" id="name-nayel" aria-description="pronounced like the river">nayel<svg class="name-ink name-ring" viewBox="0 0 130 54" preserveAspectRatio="none" aria-hidden="true">
-                <path pathLength="1" style="--duration: 480ms" stroke-width="1.7" d="M104 5C71 -1 9 4 4 25C-2 44 33 53 73 50C104 49 128 40 127 23C125 11 111 5 94 4" />
-              </svg><span class="name-ink name-note" aria-hidden="true">pronounced like the river</span></button><span id="name-rest"> rehman</span>
+          <button type="button" class="name-nayel" id="name-nayel" aria-description="pronounced like the river">nayel<svg class="name-ink name-underline" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength="1" style="--duration: 320ms" stroke-width="3.6" d="M3 5 Q35 2.4 65 3.8 T117 3" />
+              </svg><svg class="name-ink name-note" viewBox="0 0 200 19" stroke-width="1.35" aria-hidden="true">
+                <path transform="translate(1 0)" style="--delay: 320ms; --duration: 101ms" pathLength="1" d="M2 6Q2 10 0 17M2 9Q7 2 8 7Q9 11 3 12" />
+                <path transform="translate(9.8 0)" style="--delay: 409ms; --duration: 87ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
+                <path transform="translate(17.6 0)" style="--delay: 484ms; --duration: 100ms" pathLength="1" d="M6 6Q2 4 1 9Q0 14 5 12Q8 11 7 7L6 6" />
+                <path transform="translate(26.400000000000002 0)" style="--delay: 572ms; --duration: 92ms" pathLength="1" d="M1 12L2 6L2 10Q8 2 8 7L7 12" />
+                <path transform="translate(36.2 0)" style="--delay: 652ms; --duration: 100ms" pathLength="1" d="M6 6Q2 4 1 9Q0 14 5 12Q8 11 7 7L6 6" />
+                <path transform="translate(45 0)" style="--delay: 740ms; --duration: 89ms" pathLength="1" d="M2 6Q-1 17 5 11L8 6L7 12" />
+                <path transform="translate(54.8 0)" style="--delay: 817ms; --duration: 92ms" pathLength="1" d="M1 12L2 6L2 10Q8 2 8 7L7 12" />
+                <path transform="translate(64.6 0)" style="--delay: 897ms; --duration: 87ms" pathLength="1" d="M7 6Q3 4 1 9Q0 15 7 11" />
+                <path transform="translate(73.39999999999999 0)" style="--delay: 972ms; --duration: 96ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(82.19999999999999 0)" style="--delay: 1056ms; --duration: 97ms" pathLength="1" d="M7 7Q2 3 1 10Q1 15 6 10L9 1L7 12" />
+                <path transform="translate(96.99999999999999 0)" style="--delay: 1141ms; --duration: 96ms" pathLength="1" d="M1 12Q6 3 4 1Q2 0 1 8Q0 14 4 11" />
+                <path transform="translate(102.79999999999998 0)" style="--delay: 1225ms; --duration: 86ms" pathLength="1" d="M2 6L1 12M3 2L3.2 2.2" />
+                <path transform="translate(107.59999999999998 0)" style="--delay: 1299ms; --duration: 87ms" pathLength="1" d="M1 12L4 1M7 6L2 9L7 13" />
+                <path transform="translate(116.39999999999998 0)" style="--delay: 1374ms; --duration: 96ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(130.2 0)" style="--delay: 1458ms; --duration: 92ms" pathLength="1" d="M4 2L2 10Q1 14 5 11M0 7L6 6" />
+                <path transform="translate(137 0)" style="--delay: 1538ms; --duration: 92ms" pathLength="1" d="M1 12L4 1L2 10Q9 2 8 8L7 12" />
+                <path transform="translate(146.8 0)" style="--delay: 1618ms; --duration: 96ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(160.60000000000002 0)" style="--delay: 1702ms; --duration: 87ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
+                <path transform="translate(168.40000000000003 0)" style="--delay: 1777ms; --duration: 86ms" pathLength="1" d="M2 6L1 12M3 2L3.2 2.2" />
+                <path transform="translate(173.20000000000005 0)" style="--delay: 1851ms; --duration: 88ms" pathLength="1" d="M1 6Q1 10 3 13Q6 10 8 5" />
+                <path transform="translate(182.00000000000006 0)" style="--delay: 1927ms; --duration: 96ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
+                <path transform="translate(190.80000000000007 0)" style="--delay: 2011ms; --duration: 87ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
+              </svg></button><span id="name-rest"> rehman</span>
         </h1>
         <div class="bio">
           <p>
