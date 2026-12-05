@@ -289,6 +289,35 @@
         line-height: 1.55;
       }
 
+      .caption-area {
+        display: grid;
+        align-items: start;
+      }
+
+      .caption-area > p {
+        grid-area: 1 / 1;
+      }
+
+      .caption-area > [hidden],
+      .money-active + .caption-area > p,
+      .caption-area > .grants-caption {
+        visibility: hidden;
+      }
+
+      .caption-area > [hidden] {
+        display: block;
+      }
+
+      .money-active + .caption-area > .grants-caption {
+        visibility: visible;
+      }
+
+      @media (min-width: 46.001rem) {
+        .caption-area {
+          min-height: 6.75rem;
+        }
+      }
+
       .sync-caption {
         display: block;
         margin-top: 0.3rem;
@@ -543,11 +572,15 @@
           <img id="profile-img" src="./public/claude.jpg" alt="nayel rehman" />
           <canvas id="money-canvas"></canvas>
         </div>
-        <p class="image-caption" id="profile-caption">
-          last night, i slept for <span></span><br />
-          7 day average: <span></span>
-          <span class="sync-caption">last synced recently via the fitbit api</span>
-        </p>
+        <div class="caption-area">
+          <p class="image-caption" id="profile-caption">
+            last night, i slept for <span></span><br />
+            7 day average: <span></span>
+            <span class="sync-caption">last synced recently via the fitbit api</span>
+          </p>
+          <p class="image-caption" id="photo-caption" hidden></p>
+          <p class="image-caption grants-caption">from emergent ventures, openai, &amp; the 1517 fund</p>
+        </div>
       </div>
     </main>
 
@@ -602,10 +635,9 @@
         if (!img || !caption) return;
 
         var defaultImg = img.getAttribute("src");
-        var defaultCaption = caption.innerHTML;
-        var revertTimeout = null;
+        var photoCaption = document.getElementById("photo-caption");
         var shownSrc = defaultImg;
-        var captionTypeInterval = null;
+
 
         window.addEventListener("sleep-update", function (event) {
           var lastNight = event.detail.lastNight;
@@ -624,50 +656,32 @@
             '<span class="sync-caption">last synced ' +
             updatedAt +
             " via the fitbit api</span>";
-          defaultCaption =
+          caption.innerHTML =
             "last night, i slept for " +
             lastNight +
             "<br>7 day average: " +
             average +
             syncLine;
-          clearInterval(captionTypeInterval);
-          if (shownSrc !== defaultImg) return;
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            caption.innerHTML = defaultCaption;
-            return;
-          }
-          caption.innerHTML =
-            'last night, i slept for <span data-sleep-value="last"></span>' +
-            '<br>7 day average: <span data-sleep-value="average"></span>' +
-            syncLine;
-          var lastValue = caption.querySelector('[data-sleep-value="last"]');
-          var averageValue = caption.querySelector(
-            '[data-sleep-value="average"]',
-          );
-          var index = 0;
-          var longestValue = Math.max(lastNight.length, average.length);
-          captionTypeInterval = setInterval(function () {
-            if (shownSrc !== defaultImg || index >= longestValue) {
-              clearInterval(captionTypeInterval);
-              return;
-            }
-            if (index < lastNight.length) lastValue.textContent += lastNight[index];
-            if (index < average.length) averageValue.textContent += average[index];
-            index++;
-          }, 38);
         });
 
-        function setImage(src, captionHtml) {
-          if (src === shownSrc) return; // already showing — no flash
-          clearInterval(captionTypeInterval);
+        async function setImage(src, label) {
+          if (src === shownSrc) return;
           shownSrc = src;
-          clearTimeout(revertTimeout);
-          img.style.opacity = 0;
-          revertTimeout = setTimeout(function () {
+          if (img.getAttribute("src") !== src) {
+            var next = new Image();
+            next.src = src;
+            try {
+              await next.decode();
+            } catch {
+              if (shownSrc === src) shownSrc = img.getAttribute("src");
+              return;
+            }
+            if (shownSrc !== src) return;
             img.setAttribute("src", src);
-            caption.innerHTML = captionHtml;
-            img.style.opacity = 1;
-          }, 150);
+          }
+          caption.hidden = src !== defaultImg;
+          photoCaption.hidden = src === defaultImg;
+          photoCaption.textContent = label;
         }
 
         function showFrom(el) {
@@ -699,7 +713,7 @@
         var nameHeading = document.querySelector("h1");
         if (nameHeading) {
           nameHeading.addEventListener("mouseenter", function () {
-            setImage(defaultImg, defaultCaption);
+            setImage(defaultImg, "");
           });
         }
       })();
@@ -709,7 +723,6 @@
         var canvas = document.getElementById("money-canvas");
         var grants = document.getElementById("grants-link");
         var img = document.getElementById("profile-img");
-        var caption = document.getElementById("profile-caption");
         if (!frame || !canvas || !grants) return;
 
         var ctx = canvas.getContext("2d");
@@ -718,7 +731,6 @@
         var COLS = 20;
         var bills, pile, t, W, H;
         var raf = null;
-        var savedCaption = null;
         var hovering = false;
 
         var figure = new Image();
@@ -737,8 +749,6 @@
           bills = [];
           pile = new Array(COLS).fill(0);
           t = 0;
-          savedCaption = caption.innerHTML;
-          caption.innerHTML = "from emergent ventures, openai, & the 1517 fund";
           frame.classList.add("money-active");
           if (!raf) raf = requestAnimationFrame(tick);
         }
@@ -746,10 +756,6 @@
         function stop() {
           hovering = false;
           frame.classList.remove("money-active");
-          if (savedCaption !== null) {
-            caption.innerHTML = savedCaption;
-            savedCaption = null;
-          }
           if (raf) {
             cancelAnimationFrame(raf);
             raf = null;
