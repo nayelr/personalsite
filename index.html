@@ -488,12 +488,6 @@
       }
       .facts-inner { max-width: 62rem; margin-inline: auto; }
       .facts-inner h2 {
-        margin: 0 0 3rem;
-        font-size: clamp(2.125rem, 3.75vw, 2.85rem);
-        font-weight: 400;
-        letter-spacing: -0.04em;
-      }
-      .facts-inner h3 {
         max-width: 32rem;
         margin: 2.5rem 0 0;
         padding-top: 1rem;
@@ -784,11 +778,10 @@
       </div>
       <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more</button>
     </div>
-    <section hidden class="facts-page" id="fun-facts" aria-labelledby="facts-title" tabindex="-1">
+    <section hidden class="facts-page" id="fun-facts" aria-label="more" tabindex="-1">
       <div class="facts-inner">
-        <h2 id="facts-title">more</h2>
-        <h3>favorite songs</h3>
-        <h3>quotes</h3>
+        <h2>favorite songs</h2>
+        <h2>quotes</h2>
       </div>
     </section>
     </main>
