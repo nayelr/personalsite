@@ -313,8 +313,12 @@
       }
 
       @media (min-width: 46.001rem) {
+        .main-container { padding-block: 6.75rem; }
+        .image-container { position: relative; }
         .caption-area {
-          min-height: 6.75rem;
+          position: absolute;
+          top: 100%;
+          width: 100%;
         }
       }
 
@@ -380,6 +384,7 @@
           background: #e8e4dc;
         }
 
+        .caption-area { align-items: center; }
         .image-caption { margin: 0; }
         .bio a { scroll-margin-top: min(36svh, 17rem); }
       }
