@@ -234,6 +234,10 @@
         align-items: center;
       }
 
+      #profile-img[src="./public/uiuc.jpg"] {
+        aspect-ratio: 6 / 5;
+      }
+
       #profile-img[src="./public/cactus-capital-news.png"] {
         aspect-ratio: 1224 / 702;
         object-fit: cover;
@@ -373,6 +377,11 @@
           width: 100%;
         }
 
+        /* Centered 6:5 photo inside the 3:4 preview frame. */
+        .image-frame:has(img[src="./public/uiuc.jpg"]) + .caption-area {
+          top: 81.25%;
+        }
+
         .image-frame:has(img[src="./public/cactus-capital-news.png"]) + .caption-area {
           top: calc(50% + 21.51%);
         }
@@ -495,6 +504,7 @@
               target="_blank"
               rel="noopener"
               data-hover-img="./public/uiuc.jpg"
+              data-hover-alt="Two people standing on either side of the orange Illinois block I"
               data-hover-caption="i'm not tiny he's just 6'4"            >
               uiuc
             </a>
