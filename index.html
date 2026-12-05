@@ -156,6 +156,24 @@
         line-height: 1.65;
       }
 
+      .redacted {
+        display: inline-block;
+        vertical-align: 0.04em;
+        padding: 0 0.2em;
+        font-size: 0.65em;
+        line-height: 1.15;
+        white-space: nowrap;
+        color: transparent;
+        background: #111;
+        user-select: all;
+        -webkit-user-select: all;
+      }
+
+      .redacted::selection {
+        color: transparent;
+        background: #424242;
+      }
+
       .bio p {
         margin: 0 0 0.8rem;
       }
@@ -425,7 +443,7 @@
           </p>
 
           <p>
-            currently, i'm an mts @ stealth and a partner @
+            currently, i'm an mts @ <span class="redacted">coming soon</span> and a partner @
             <a href="http://dormroomfund.com/" target="_blank" rel="noopener">drf</a>
           </p>
 
