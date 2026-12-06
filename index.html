@@ -479,38 +479,60 @@
       .facts-link::after { content: ''; position: absolute; inset: -7px -3px; }
       .facts-link:hover, .facts-link:focus-visible { border-color: currentColor; }
 
-      .more-monkey {
-        display: none;
-        position: absolute;
-        width: 40px;
-        height: 36px;
-        left: 60%;
-        bottom: 78%;
-        overflow: visible;
-        pointer-events: none;
-      }
+      .spy-rig { display: none; pointer-events: none; }
       .facts-link.delivery-waiting { visibility: hidden; }
       @media (prefers-reduced-motion: no-preference) {
-        .delivering { animation: deliver-button 1s cubic-bezier(.2,.62,.32,1) both; }
-        .delivering .more-monkey {
+        .delivering {
+          background: #e8e4dc;
+          z-index: 3;
+          animation: lower-payload 2.5s both;
+        }
+        .delivering .spy-rig {
           display: block;
-          animation: leave-button 1.9s ease-in both;
+          position: absolute;
+          left: 50%;
+          bottom: 100%;
+          width: 46px;
+          height: 42px;
+          margin-left: -23px;
+          animation: winch-up 3.9s both;
         }
-        .monkey-body { animation: monkey-stride .18s ease-in-out infinite alternate; }
-        .monkey-foot { transform-origin: 24px 26px; animation: monkey-step .18s ease-in-out infinite alternate; }
-        @keyframes deliver-button {
-          from { transform: translateX(calc(100% + 5rem)); }
-          85% { transform: translateX(-2px); }
-          to { transform: none; }
+        .spy-rig::before {
+          content: "";
+          position: absolute;
+          width: 2px;
+          height: var(--rope-travel);
+          bottom: calc(100% - 8px);
+          left: 25px;
+          background: repeating-linear-gradient(35deg,#544b42 0 3px,#a9957a 3px 5px);
         }
-        @keyframes leave-button {
-          0%, 55% { transform: none; opacity: 1; }
-          65% { transform: translate(-2px,-4px) scaleX(-1); }
-          99% { opacity: 1; }
-          to { transform: translate(130px,0) scaleX(-1); opacity: 0; }
+        .more-monkey {
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+          transform-origin: 56% 20%;
+          animation: rappel-swing 3.9s both;
         }
-        @keyframes monkey-stride { to { transform: translateY(-1.8px); } }
-        @keyframes monkey-step { from { transform: rotate(-20deg); } to { transform: rotate(24deg); } }
+        @keyframes lower-payload {
+          0% { transform: translateY(calc(-1 * var(--rope-travel))); animation-timing-function: cubic-bezier(.42,0,.22,1); }
+          55% { transform: translateY(-46px); animation-timing-function: ease-out; }
+          66% { transform: translateY(-53px); animation-timing-function: ease-in; }
+          90% { transform: translateY(2px); animation-timing-function: ease-out; }
+          100% { transform: none; }
+        }
+        @keyframes rappel-swing {
+          0% { transform: rotate(-14deg); }
+          28% { transform: rotate(9deg); }
+          40% { transform: rotate(-11deg); }
+          52%, 66% { transform: rotate(3deg); }
+          74% { transform: rotate(-9deg); }
+          100% { transform: rotate(5deg); }
+        }
+        @keyframes winch-up {
+          0%, 68% { transform: translateY(0); }
+          75% { transform: translateY(3px); animation-timing-function: cubic-bezier(.6,0,.8,.5); }
+          100% { transform: translateY(calc(-1 * var(--rope-travel))); }
+        }
       }
       .facts-page { border-top: 1px solid #cbc5bb; }
       .media-grid {
@@ -829,19 +851,23 @@
         </div>
       </div>
       </div>
-      <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more<svg class="more-monkey" aria-hidden="true" focusable="false" viewBox="0 0 46 38">
+      <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more<span class="spy-rig" aria-hidden="true"><svg class="more-monkey" aria-hidden="true" focusable="false" viewBox="0 0 46 38">
         <g class="monkey-body" stroke="#55372b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M28 24C43 29 45 9 38 10c-5 0-5 6-1 6" fill="none" stroke-width="3"/>
           <ellipse cx="25" cy="23" rx="7" ry="8" fill="#996448" transform="rotate(-28 25 23)"/>
           <path class="monkey-foot" d="m26 27 4 5 4-1" fill="none" stroke-width="3"/>
           <path d="m23 28-3 6-4-1m7-14-6 6-7 1" fill="none" stroke-width="3"/>
+          <path d="m24 21 4-6-2-8" fill="none" stroke-width="3.6"/>
+          <circle cx="26" cy="7" r="2" fill="#e6c19a"/>
+          <path d="m21 19 9 7-2 3-9-7z" fill="#47453e" stroke="none"/>
+          <circle cx="25" cy="24" r="1.2" fill="#d1ba83" stroke="none"/>
           <circle cx="16" cy="13" r="8" fill="#996448"/>
           <circle cx="22" cy="12" r="3.5" fill="#c58b6a"/>
           <path d="M9 11q3-4 6 0 3-2 4 2 1 3-2 5-3 4-8 1-4-2-2-5z" fill="#e6c19a" stroke-width=".9"/>
           <circle cx="11" cy="12" r=".95" fill="#39291f" stroke="none"/>
           <path d="M9 16q2 2 4 0" fill="none" stroke-width="1"/>
         </g>
-      </svg></button>
+      </svg></span></button>
     </div>
     <section hidden class="facts-page" id="fun-facts" aria-label="more" tabindex="-1">
       <div class="main-container media-grid">
@@ -947,6 +973,8 @@
         }
         viewStarted = performance.now();
         palTimer = setTimeout(() => {
+          const travel = Math.ceil(Math.max(innerHeight, factsButton.getBoundingClientRect().bottom)) + 72;
+          factsButton.style.setProperty("--rope-travel", travel + "px");
           factsButton.classList.remove("delivery-waiting");
           factsButton.classList.add("delivering");
           document.removeEventListener("visibilitychange", countViewTime);
@@ -955,7 +983,7 @@
       document.addEventListener("visibilitychange", countViewTime);
       countViewTime();
       factsButton.addEventListener("animationend", event => {
-        if (event.animationName === "leave-button") factsButton.classList.remove("delivering");
+        if (event.animationName === "winch-up") factsButton.classList.remove("delivering");
       });
       const factsPage = document.getElementById("fun-facts");
       factsButton.addEventListener("click", () => {
