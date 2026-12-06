@@ -2,6 +2,8 @@ import * as T from "./music/vendor/three.module.min.js";
 
 // Distances and radii are compressed separately to keep all eight planets legible.
 export function addSolarSystem(globe, zoomHint) {
+  const countryCount = document.getElementById("country-count");
+  const planetCount = document.getElementById("planet-count");
   const scene = globe.scene();
   const camera = globe.camera();
   const controls = globe.controls();
@@ -101,6 +103,8 @@ export function addSolarSystem(globe, zoomHint) {
     system.visible = distance>530;
     overlay.hidden = !system.visible;
     zoomHint.hidden = system.visible;
+    countryCount.hidden = system.visible;
+    planetCount.hidden = !system.visible;
     if(!system.visible)return;
     camera.updateMatrixWorld();
     const focal = innerHeight / (2*Math.tan(T.MathUtils.degToRad(camera.fov/2)));
