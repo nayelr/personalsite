@@ -659,7 +659,7 @@
               data-hover-alt="Family in front of the five-story pagoda at Sensō-ji"
             >traveling</a>,
             <a
-              href="./public/spotify-wrapped-2026.png"
+              href="/music/" data-direct-link
               data-hover-img="./public/spotify-wrapped-2026.png"
               data-hover-caption="my 2026 spotify wrapped"
               data-hover-alt="Spotify Wrapped card listing top artists, songs, and 81,674 minutes listened"
@@ -1004,7 +1004,7 @@
             });
           }
           link.addEventListener("click", function (e) {
-            if (!touchInput || !e.detail || e.metaKey || e.ctrlKey) return;
+            if (link.hasAttribute("data-direct-link") || !touchInput || !e.detail || e.metaKey || e.ctrlKey) return;
             if (selected === link) return;
             select(link);
             e.preventDefault();

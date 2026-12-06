@@ -94,6 +94,10 @@
       "dest": "/api/connections.js"
     },
     {
+      "src": "/music/?",
+      "dest": "/music/index.html"
+    },
+    {
       "src": "/collective/?",
       "dest": "/collective/index.html"
     },
