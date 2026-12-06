@@ -79,7 +79,7 @@
     input.value = "";
     input.readOnly = false;
     started = 0;
-    status.replaceChildren("type the bio · space between paragraphs ", shortcut);
+    status.replaceChildren(shortcut);
     render();
     input.focus({ preventScroll: true });
     glyphs[0].scrollIntoView({ block: "center" });
