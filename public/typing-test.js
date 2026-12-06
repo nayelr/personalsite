@@ -8,6 +8,15 @@
   const glyphs = [];
   let target = "";
   let started = 0;
+  let correct = 0;
+  let timer;
+  const speed = test.querySelector(".typing-speed");
+  function updateSpeed() {
+    const seconds = started ? Math.max(1, (performance.now() - started) / 1000) : 1;
+    const wpm = Math.round(correct * 12 / seconds);
+    speed.textContent = wpm + " wpm";
+
+  }
 
   // Keep the passage in sync with the visible bio and omit the concealed employer.
   for (const original of bio.querySelectorAll("p")) {
@@ -39,7 +48,7 @@
 
   function render() {
     const value = input.value;
-    let correct = 0;
+    correct = 0;
     glyphs.forEach((span, i) => {
       const match = value[i] === target[i];
       if (match) correct++;
@@ -48,14 +57,17 @@
     const current = glyphs[Math.min(value.length, glyphs.length - 1)];
     input.style.top = current.offsetTop + "px";
     input.style.left = current.offsetLeft + "px";
+    updateSpeed();
     if (value.length === target.length) {
-      const minutes = Math.max(performance.now() - started, 1) / 60000;
-      status.textContent = Math.round(correct / 5 / minutes) + " wpm · " + Math.round(correct / target.length * 100) + "% accuracy";
+      clearInterval(timer);
+
+      status.textContent = Math.round(correct / target.length * 100) + "% accuracy";
       input.readOnly = true;
       status.scrollIntoView({ block: "nearest" });
     }
   }
   function setActive(active) {
+    clearInterval(timer);
     bio.hidden = active;
     test.hidden = !active;
     toggle.setAttribute("aria-expanded", String(active));
@@ -71,7 +83,10 @@
   }
   toggle.addEventListener("click", () => setActive(test.hidden));
   input.addEventListener("input", () => {
-    if (!started && input.value) started = performance.now();
+    if (!started && input.value) {
+      started = performance.now();
+      timer = setInterval(updateSpeed, 250);
+    }
     render();
   });
   input.addEventListener("keydown", event => {

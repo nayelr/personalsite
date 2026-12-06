@@ -481,6 +481,12 @@
         font-size: 16px;
         pointer-events: none;
       }
+      .typing-speed {
+        margin-bottom: .65rem;
+        font-size: .82rem;
+        font-variant-numeric: tabular-nums;
+        color: #466995;
+      }
       .typing-result { font-size: .85rem; color: #55514b; }
       .delivery-dock {
         position: absolute;
@@ -658,6 +664,7 @@
               </svg></span><span id="name-rest"> rehman</span>
         </h1>
         <div class="bio typing-test" id="typing-test" hidden>
+          <div class="typing-speed" aria-live="off">0 wpm</div>
           <div class="typing-passage"></div>
           <textarea aria-label="Type the bio. Use a space between paragraphs." aria-describedby="typing-prompt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" rows="1"></textarea>
           <div class="typing-result" id="typing-prompt" role="status"></div>
