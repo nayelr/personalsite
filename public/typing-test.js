@@ -11,6 +11,9 @@
   let correct = 0;
   let timer;
   const speed = test.querySelector(".typing-speed");
+  const shortcut = document.createElement("small");
+  shortcut.className = "typing-shortcut";
+  shortcut.textContent = "shift+enter to restart";
   function updateSpeed() {
     const seconds = started ? Math.max(1, (performance.now() - started) / 1000) : 1;
     const wpm = Math.round(correct * 12 / seconds);
@@ -61,7 +64,7 @@
     if (value.length === target.length) {
       clearInterval(timer);
 
-      status.textContent = Math.round(correct / target.length * 100) + "% accuracy · shift+enter to restart";
+      status.replaceChildren(Math.round(correct / target.length * 100) + "% accuracy ", shortcut);
       input.readOnly = true;
       status.scrollIntoView({ block: "nearest" });
     }
@@ -76,7 +79,7 @@
     input.value = "";
     input.readOnly = false;
     started = 0;
-    status.textContent = "type the bio · space between paragraphs · shift+enter to restart";
+    status.replaceChildren("type the bio · space between paragraphs ", shortcut);
     render();
     input.focus({ preventScroll: true });
     glyphs[0].scrollIntoView({ block: "center" });
