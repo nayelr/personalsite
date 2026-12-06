@@ -265,7 +265,7 @@
         globe.controls().autoRotateSpeed = 0.7;
         globe.controls().enableDamping = true;
 
-        addSolarSystem(globe);
+        addSolarSystem(globe, document.getElementById("zoom-hint"));
         window.addEventListener("resize", function () {
           globe.width(window.innerWidth).height(window.innerHeight);
         });
