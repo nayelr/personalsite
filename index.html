@@ -455,9 +455,12 @@
 
       .typing-toggle {
         position: absolute;
-        bottom: calc(.65rem + env(safe-area-inset-bottom));
-        left: calc(1rem + env(safe-area-inset-left));
-        padding: .5rem;
+        bottom: calc(2px + env(safe-area-inset-bottom));
+        left: calc(2px + env(safe-area-inset-left));
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-start;
+        padding: 0;
         border: 0;
         background: transparent;
         color: #756f67;
