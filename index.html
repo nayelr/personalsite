@@ -455,20 +455,15 @@
 
       .typing-toggle {
         position: absolute;
-        bottom: 0;
-        left: 0;
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-start;
-        min-height: 26px;
-        min-width: 44px;
-        margin: 0;
-        padding: 0;
+        bottom: max(.4rem, env(safe-area-inset-bottom));
+        left: max(.75rem, env(safe-area-inset-left));
+        padding: .5rem;
         border: 0;
         background: transparent;
         color: #756f67;
         font: inherit;
-        font-size: .32rem;
+        min-height: 26px;
+        font-size: .45rem;
         line-height: 1;
         cursor: pointer;
       }
