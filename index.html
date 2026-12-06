@@ -788,8 +788,7 @@
         </div>
         <div class="caption-area">
           <p class="image-caption" id="profile-caption">
-            last night, i slept for <span></span><br />
-            7 day average: <span></span>
+            last night, i slept for <span></span>
             <span class="sync-caption">last synced recently via the fitbit api</span>
           </p>
           <p class="image-caption" id="photo-caption" hidden></p>
@@ -904,12 +903,11 @@
             return response.json();
           })
           .then(function (data) {
-            if (!data.lastNight || !data.sevenDayAverage) return;
+            if (!data.lastNight) return;
             window.dispatchEvent(
               new CustomEvent("sleep-update", {
                 detail: {
                   lastNight: data.lastNight.toLowerCase(),
-                  average: data.sevenDayAverage.toLowerCase(),
                   updatedAt: data.updatedAt,
                 },
               }),
@@ -930,7 +928,6 @@
 
         window.addEventListener("sleep-update", function (event) {
           var lastNight = event.detail.lastNight;
-          var average = event.detail.average;
           var updatedAt = event.detail.updatedAt
             ? new Intl.DateTimeFormat("en-US", {
                 month: "short",
@@ -948,8 +945,6 @@
           caption.innerHTML =
             "last night, i slept for " +
             lastNight +
-            "<br>7 day average: " +
-            average +
             syncLine;
         });
 
