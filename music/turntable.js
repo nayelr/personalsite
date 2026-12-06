@@ -105,7 +105,26 @@ rod([0,.09,0],[0,.06,1.65],.045,silver,arm);
 rod([0,.06,1.65],[-.18,.02,1.98],.045,silver,arm);
 const cartridge=part(new THREE.BoxGeometry(.17,.13,.34),dark,-.2,0,2.02,arm);
 cartridge.rotation.y=-.42;
-disc(.15,.12,silver,2.19,.39,1.36);
+const dial = disc(.23,.14,silver,2.12,.39,1.32);
+// An invisible target gives the small dial a comfortable tap area on phones.
+const dialTarget = part(new THREE.SphereGeometry(.42,16,12),
+  new THREE.MeshBasicMaterial({visible:false}),dial.position.x,dial.position.y,dial.position.z);
+const pointer = new THREE.Vector2();
+const ray = new THREE.Raycaster();
+function controlAt(event) {
+  const bounds = renderer.domElement.getBoundingClientRect();
+  pointer.set(((event.clientX-bounds.left)/bounds.width)*2-1,1-((event.clientY-bounds.top)/bounds.height)*2);
+  ray.setFromCamera(pointer,camera);
+  const hit = ray.intersectObjects([face,dialTarget],false)[0];
+  if (hit) return hit.object === dialTarget ? "next" : "toggle";
+}
+renderer.domElement.addEventListener("pointermove", event => {
+  if (event.pointerType === "mouse") renderer.domElement.style.cursor = controlAt(event) ? "pointer" : "";
+});
+renderer.domElement.addEventListener("click", event => {
+  const control = controlAt(event);
+  if (control) document.getElementById(control).click();
+});
 disc(.045,.018,surface(0xb25b32),1.83,.326,1.38);
 function resize(){
   const w=stage.clientWidth,h=stage.clientHeight,aspect=w/h;

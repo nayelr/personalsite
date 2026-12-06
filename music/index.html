@@ -19,11 +19,8 @@
     p { margin: .3rem 0 0; color: #645e55 }
     button { font: inherit; color: inherit; border: 1px solid #9f978a; border-radius: 2em; padding: .6em 1em; background: transparent; min-height: 44px; cursor: pointer }
     #toggle { margin-left: auto }
+    .hint { font-size: .8rem; text-align: center; margin: 0 0 1rem }
     .source { font-size: .88rem }
-    #playlist { margin: 1.2rem 0 0; padding-left: 1.7rem; font-variant-numeric: tabular-nums }
-    #playlist li::marker { color: #71695d; font-size: .82rem }
-    #playlist button { text-align: left; padding: .2rem .5rem; border: 0; border-radius: .2rem }
-    #playlist button[aria-current], #playlist button:hover { text-decoration: underline; text-underline-offset: .24em }
     #error:empty { display: none }
   </style>
 </head>
@@ -31,18 +28,13 @@
   <main>
     <nav><a href="/">← nayel rehman</a></nav>
     <div id="stage" role="img" aria-label="Walnut record player with Moon River on the turntable"></div>
+    <p class="hint">tap the vinyl to play or pause · tap the silver dial to skip</p>
     <footer>
       <div><h1>moon river</h1><p>frank ocean</p></div>
       <button id="toggle" type="button">play preview</button>
+      <button id="next" type="button" aria-label="next track">next</button>
     </footer>
     <a class="source" href="https://music.apple.com/us/album/moon-river/1349524897?i=1349524898">full track on apple music ↗</a>
-    <ol id="playlist" aria-label="my top five songs of 2026">
-      <li><button type="button" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/8d/f7/5e8df7d6-b37d-4f60-5c8f-1bed12d02f57/mzaf_1175748968697392479.plus.aac.p.m4a" data-link="https://music.apple.com/us/album/moon-river/1349524897?i=1349524898">moon river</button></li>
-      <li><button type="button" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/d4/24/49d424d4-497a-91b1-1eeb-21297b388039/mzaf_2809852115452507548.plus.aac.p.m4a" data-link="https://music.apple.com/us/album/good-guy/1146195596?i=1146195719">good guy</button></li>
-      <li><button type="button" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a" data-link="https://music.apple.com/us/album/white-ferrari/1146195596?i=1146195725">white ferrari</button></li>
-      <li><button type="button" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/73/d7/1673d707-48e2-01fc-95de-1167d0e56b0a/mzaf_16050809593139320086.plus.aac.p.m4a" data-link="https://music.apple.com/us/album/ivy/1146195596?i=1146195713">ivy</button></li>
-      <li><button type="button" data-preview="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/7b/53/8d7b53ed-1a6c-d87d-459a-f51854bd1500/mzaf_2220082779574598131.plus.aac.p.m4a" data-link="https://music.apple.com/us/album/futura-free/1146195596?i=1146195728">futura free</button></li>
-    </ol>
     <p id="error" role="status"></p>
     <audio id="track" preload="auto"></audio>
   </main>
@@ -58,23 +50,47 @@
         }
       });
     }
-    const songs = Array.from(document.querySelectorAll("#playlist button"));
+    const songs = [
+  {
+    "title": "moon river",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/8d/f7/5e8df7d6-b37d-4f60-5c8f-1bed12d02f57/mzaf_1175748968697392479.plus.aac.p.m4a",
+    "link": "https://music.apple.com/us/album/moon-river/1349524897?i=1349524898"
+  },
+  {
+    "title": "good guy",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/d4/24/49d424d4-497a-91b1-1eeb-21297b388039/mzaf_2809852115452507548.plus.aac.p.m4a",
+    "link": "https://music.apple.com/us/album/good-guy/1146195596?i=1146195719"
+  },
+  {
+    "title": "white ferrari",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a",
+    "link": "https://music.apple.com/us/album/white-ferrari/1146195596?i=1146195725"
+  },
+  {
+    "title": "ivy",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/73/d7/1673d707-48e2-01fc-95de-1167d0e56b0a/mzaf_16050809593139320086.plus.aac.p.m4a",
+    "link": "https://music.apple.com/us/album/ivy/1146195596?i=1146195713"
+  },
+  {
+    "title": "futura free",
+    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/7b/53/8d7b53ed-1a6c-d87d-459a-f51854bd1500/mzaf_2220082779574598131.plus.aac.p.m4a",
+    "link": "https://music.apple.com/us/album/futura-free/1146195596?i=1146195728"
+  }
+];
     let current = 0;
     function selectSong(index) {
       current = index;
       const song = songs[index];
-      songs.forEach(button => button.removeAttribute("aria-current"));
-      song.setAttribute("aria-current", "true");
-      const title = song.textContent;
+      const title = song.title;
       document.querySelector("h1").textContent = title;
       document.title = title + " · nayel rehman";
       document.getElementById("stage").setAttribute("aria-label", title + " on the walnut turntable");
-      document.querySelector(".source").href = song.dataset.link;
-      track.src = song.dataset.preview;
+      document.querySelector(".source").href = song.link;
+      track.src = song.preview;
       window.dispatchEvent(new Event("songchange"));
       play();
     }
-    songs.forEach((song, index) => song.addEventListener("click", () => selectSong(index)));
+    document.getElementById("next").addEventListener("click", () => selectSong((current + 1) % songs.length));
     toggle.addEventListener("click", () => track.paused ? play() : track.pause());
     track.addEventListener("play", () => { toggle.textContent = "pause"; });
     track.addEventListener("pause", () => { toggle.textContent = "play preview"; });
