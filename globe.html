@@ -22,9 +22,9 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background-color: #e8e4dc;
+        background-color: #040812;
         font-family: "Libre Baskerville", serif;
-        color: #2a2a2a;
+        color: #e2eaf4;
       }
 
       .top-bar {
@@ -42,7 +42,7 @@
 
       .top-bar a {
         pointer-events: auto;
-        color: #5b89c9;
+        color: #a7cfff;
         text-decoration: none;
         font-size: 1.2rem;
       }
@@ -67,6 +67,9 @@
         inset: 0;
       }
 
+      .planet-overlay { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+      .planet-overlay span { position: absolute; transform: translateX(-50%); font: 13px Georgia, serif; color: #d0deee; text-shadow: 0 1px 3px #030713; }
+      .sun-glow { position: absolute; transform: translate(-50%, -50%); background: radial-gradient(circle, #ffe5b766, #ffc36630 32%, transparent 70%); }
       .hint {
         position: fixed;
         bottom: 1.2rem;
@@ -75,7 +78,7 @@
         text-align: center;
         font-style: italic;
         font-size: 1rem;
-        color: #a99f8d;
+        color: #a4b6c9;
         pointer-events: none;
         z-index: 10;
       }
@@ -83,8 +86,8 @@
       .globe-tooltip {
         font-family: "Libre Baskerville", serif;
         font-size: 1rem;
-        background: rgba(224, 224, 224, 0.92);
-        color: #2a2a2a;
+        background: rgba(10, 23, 41, 0.92);
+        color: #e2eaf4;
         padding: 6px 10px;
         border-radius: 4px;
         white-space: nowrap;
@@ -97,7 +100,7 @@
         align-items: center;
         justify-content: center;
         font-style: italic;
-        color: #a99f8d;
+        color: #a4b6c9;
         font-size: 1.1rem;
         z-index: 5;
       }
@@ -128,10 +131,12 @@
     </div>
 
     <div id="globe"></div>
+    <p class="hint" id="zoom-hint">zoom out to explore the solar system</p>
     <div id="loading">spinning up the globe...</div>
 
     <script src="https://unpkg.com/globe.gl@2.34.5/dist/globe.gl.min.js"></script>
-    <script>
+    <script type="module">
+      import { addSolarSystem } from "./solar-system.js";
       (function () {
         var visited = {
           "United States of America": { label: "usa" },
@@ -169,20 +174,20 @@
           { lat: 41.9, lng: 12.45, name: "vatican city" },
         ];
 
-        var BLUE = "#5b89c9";
-        var PAPER = "#f2efe9";
-        var INK = "#2a2a2a";
+        var VISITED = "#f4cc87";
+
+
 
         var globe = Globe()(document.getElementById("globe"))
-          .backgroundColor("#e8e4dc")
+          .backgroundColor("#040812")
           .showAtmosphere(true)
-          .atmosphereColor(BLUE)
+          .atmosphereColor("#64baff")
           .atmosphereAltitude(0.12)
           .width(window.innerWidth)
           .height(window.innerHeight);
 
-        // paper-colored sphere instead of the default space texture
-        globe.globeMaterial().color.set(PAPER);
+        // Deep ocean beneath the country polygons.
+        globe.globeMaterial().color.set("#155899");
         globe.globeMaterial().shininess = 0;
 
         // map-units dataset splits the uk into england / scotland / wales / n. ireland
@@ -202,7 +207,7 @@
             globe
               .polygonsData(countries.features)
               .polygonCapColor(function (d) {
-                return visited[nameOf(d)] ? BLUE : "#e2ddd2";
+                return visited[nameOf(d)] ? VISITED : "#53867f";
               })
               .polygonSideColor(function () {
                 return "rgba(42, 42, 42, 0.08)";
@@ -231,7 +236,7 @@
               .ringsData(tinySpots)
               .ringColor(function () {
                 return function (t) {
-                  return "rgba(91, 137, 201, " + (1 - t) * 0.6 + ")";
+                  return "rgba(255, 211, 143, " + (1 - t) * 0.6 + ")";
                 };
               })
               .ringMaxRadius(3.2)
@@ -241,7 +246,7 @@
             globe
               .pointsData(tinySpots)
               .pointColor(function () {
-                return BLUE;
+                return VISITED;
               })
               .pointAltitude(0.015)
               .pointRadius(0.35)
@@ -260,6 +265,7 @@
         globe.controls().autoRotateSpeed = 0.7;
         globe.controls().enableDamping = true;
 
+        addSolarSystem(globe, document.getElementById("zoom-hint"));
         window.addEventListener("resize", function () {
           globe.width(window.innerWidth).height(window.innerHeight);
         });
