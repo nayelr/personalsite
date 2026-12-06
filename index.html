@@ -453,6 +453,35 @@
       .intro-page { position: relative; }
       .intro-page .main-container { padding-bottom: 5rem; }
 
+      .typing-toggle {
+        position: absolute;
+        bottom: max(.4rem, env(safe-area-inset-bottom));
+        left: max(.75rem, env(safe-area-inset-left));
+        padding: .5rem;
+        border: 0;
+        background: transparent;
+        color: #756f67;
+        font: inherit;
+        font-size: .58rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .typing-toggle:hover, .typing-toggle:focus-visible { color: #282622; }
+      .typing-test { position: relative; cursor: text; }
+      .typing-test p { color: #78736c; white-space: pre-wrap; }
+      .typing-test .typed { color: #282622; }
+      .typing-test .mistyped { color: #993e36; text-decoration: underline; }
+      .typing-test .current { box-shadow: inset 1.5px 0 #466995; }
+      .typing-test textarea {
+        position: absolute;
+        width: 1px;
+        height: 1em;
+        padding: 0;
+        opacity: 0;
+        font-size: 16px;
+        pointer-events: none;
+      }
+      .typing-result { font-size: .85rem; color: #55514b; }
       .delivery-dock {
         position: absolute;
         right: max(1.25rem, env(safe-area-inset-right));
@@ -628,6 +657,11 @@
                 <path transform="translate(190.80000000000007 0)" style="--delay: 2011ms; --duration: 87ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
               </svg></span><span id="name-rest"> rehman</span>
         </h1>
+        <div class="bio typing-test" id="typing-test" hidden>
+          <div class="typing-passage"></div>
+          <textarea aria-label="Type the bio. Use a space between paragraphs." aria-describedby="typing-prompt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" rows="1"></textarea>
+          <div class="typing-result" id="typing-prompt" role="status"></div>
+        </div>
         <div class="bio">
           <p>
             i'm an 18 y/o studying electrical engineering at
@@ -873,6 +907,7 @@
         </div>
       </div>
       </div>
+      <button class="typing-toggle" type="button" aria-controls="typing-test" aria-expanded="false">activate typing test</button>
       <div class="delivery-dock">
       <svg class="landing-banana" viewBox="0 0 46 38" aria-hidden="true" focusable="false">
         <defs><g id="banana-art" stroke="#835929" stroke-linecap="round" stroke-linejoin="round">
@@ -1391,5 +1426,6 @@
           });
       }
     </script>
+    <script src="./public/typing-test.js"></script>
   </body>
 </html>
