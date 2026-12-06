@@ -485,7 +485,7 @@
       .facts-copy { order: 0; font-size: 1.0625rem; line-height: 1.65; }
       .facts-copy h2 { font: inherit; margin: 0 0 0.4rem; }
       .facts-copy p { margin: 0; }
-      .facts-copy h2 + h2 { margin-top: 1.75rem; }
+      .facts-copy h2 ~ h2 { margin-top: 1.75rem; }
       .facts-trigger {
         background: transparent;
         border: 0;
@@ -790,24 +790,23 @@
         </div>
       </div>
       </div>
-      <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more</button>
+      <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">media</button>
     </div>
-    <section hidden class="facts-page" id="fun-facts" aria-label="more" tabindex="-1">
+    <section hidden class="facts-page" id="fun-facts" aria-label="media" tabindex="-1">
       <div class="main-container">
         <div class="facts-copy">
-          <h2><button type="button" class="facts-trigger" data-preview="wrapped-preview">favorite songs</button></h2>
-          <h2>quotes</h2>
+          <h2>quotes i love</h2>
           <p><button type="button" class="facts-trigger" data-preview="jobs-preview">stay hungry stay foolish</button><br>
             <small>&mdash; steve jobs, stanford 2005</small></p>
+          <h2>movies i love</h2>
+          <h2>books i love</h2>
         </div>
         <div class="image-container">
           <div class="image-frame">
-            <img id="wrapped-preview" loading="lazy" src="./public/spotify-wrapped-2026.png" alt="Spotify Wrapped top songs and artists" />
-            <img id="jobs-preview" hidden loading="lazy" src="./public/stanford-commencement.jpg" alt="Steve Jobs speaking at Stanford commencement" />
+            <img id="jobs-preview" loading="lazy" src="./public/stanford-commencement.jpg" alt="Steve Jobs speaking at Stanford commencement" />
           </div>
           <div class="caption-area">
-            <p class="image-caption" data-caption-for="wrapped-preview">my 2026 spotify wrapped</p>
-            <p class="image-caption" data-caption-for="jobs-preview" hidden>steve jobs, stanford 2005</p>
+            <p class="image-caption" data-caption-for="jobs-preview">steve jobs, stanford 2005</p>
           </div>
         </div>
       </div>
