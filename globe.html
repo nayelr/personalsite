@@ -127,7 +127,7 @@
   <body>
     <div class="top-bar">
       <a href="./index.html">&larr; back</a>
-      <h1><span id="country-count"><span class="count">26</span> countries and counting</span><span id="planet-count" hidden><span class="count">1</span> planet and counting</span></h1>
+      <h1><span id="country-count"><span class="count">26</span> countries and counting</span><span id="planet-count" hidden><span class="count">1</span> planet and counting</span><span id="galaxy-count" hidden><span class="count">1</span> galaxy and counting</span></h1>
     </div>
 
     <div id="globe"></div>
@@ -136,7 +136,7 @@
 
     <script src="https://unpkg.com/globe.gl@2.34.5/dist/globe.gl.min.js"></script>
     <script type="module">
-      import { addSolarSystem } from "./solar-system.js";
+      import { addSolarSystem } from "./solar-system.js?v=milky-way-1";
       (function () {
         var visited = {
           "United States of America": { label: "usa" },

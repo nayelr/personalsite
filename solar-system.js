@@ -4,6 +4,7 @@ import * as T from "./music/vendor/three.module.min.js";
 export function addSolarSystem(globe, zoomHint) {
   const countryCount = document.getElementById("country-count");
   const planetCount = document.getElementById("planet-count");
+  const galaxyCount = document.getElementById("galaxy-count");
   const scene = globe.scene();
   const camera = globe.camera();
   const controls = globe.controls();
@@ -89,23 +90,75 @@ export function addSolarSystem(globe, zoomHint) {
     size:1.45,sizeAttenuation:false,color:0xb0c7e3,transparent:true,opacity:.7,depthWrite:false
   }));
   sky.scale.setScalar(120000); scene.add(sky);
-  camera.far = 280000; camera.updateProjectionMatrix();
+  // A compact stellar bulge inside a broad, four-armed spiral disk.
+  const galaxyRadius = 120000;
+  const galacticCenter = -earthOrbit - galaxyRadius * .56;
+  const positions = [], colors = [], sizes = [];
+  const warm = new T.Color("#ffd4a0"), cool = new T.Color("#94baff");
+  const tint = new T.Color();
+  for (let i=0; i<32000; i++) {
+    const core = i < 7000;
+    const r = core ? random()**1.5 * .23 : .055 + random()**.95 * .94;
+    const scatter = random()+random()+random()-1.5;
+    const a = core ? random()*Math.PI*2 :
+      (i%4)*Math.PI/2 + 1.55*Math.log(1+r*13) + scatter*(.34+.15*r);
+    const height = (random()+random()+random()-1.5) * (core ? .07 : .014);
+    positions.push(r*Math.cos(a)*galaxyRadius,height*galaxyRadius,r*Math.sin(a)*galaxyRadius*(core ? .62 : 1));
+    tint.copy(warm).lerp(cool,core ? random()*.28 : .25+.75*random());
+    colors.push(tint.r,tint.g,tint.b);
+    sizes.push((core ? 1.6 : 1.1) + 3*random()**3);
+  }
+  const galaxyGeometry = new T.BufferGeometry();
+  galaxyGeometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  galaxyGeometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+  galaxyGeometry.setAttribute("starSize",new T.Float32BufferAttribute(sizes,1));
+  const galaxyMaterial = new T.ShaderMaterial({
+    uniforms:{reveal:{value:0},pixelScale:{value:1}},
+    vertexColors:true, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+    vertexShader:`attribute float starSize; uniform float pixelScale; varying vec3 tint;
+      void main(){vec4 eye=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*eye;
+      gl_PointSize=clamp(starSize*pixelScale/max(1.0,-eye.z),1.2,14.0); tint=color;}`,
+    fragmentShader:`uniform float reveal; varying vec3 tint;
+      void main(){vec2 p=gl_PointCoord*2.0-1.0; float d=dot(p,p);
+      if(d>1.0) discard; gl_FragColor=vec4(tint,reveal*.55*exp(-3.5*d));}`
+  });
+  const galaxy = new T.Points(galaxyGeometry,galaxyMaterial);
+  galaxy.position.x=galacticCenter;
+  galaxy.rotation.x=.24;
+  scene.add(galaxy);
+  let solarViewDistance;
+
+
   const projected = new T.Vector3();
   let offset = 0;
   function update() {
     const distance = camera.position.distanceTo(controls.target);
+    // Cap altitude-based control speeds at galactic distances.
+    controls.zoomSpeed = 2.1;
+    controls.rotateSpeed = Math.min(1, controls.rotateSpeed);
+    // globe.gl can reset its clipping plane after the country geometry loads.
+    const far = Math.max(280000, distance + galaxyRadius * 2);
+    if (camera.far < far) {
+      camera.far = far;
+      camera.updateProjectionMatrix();
+    }
     // Translate camera and pivot together to keep zoom continuous in both directions.
-    const next = -earthOrbit*T.MathUtils.smoothstep(distance,480,10500);
+    const galaxyBlend = T.MathUtils.smoothstep(distance,solarViewDistance,solarViewDistance*4);
+    const next = -earthOrbit*T.MathUtils.smoothstep(distance,480,10500) + (galacticCenter+earthOrbit)*galaxyBlend;
     camera.position.x += next-offset;
     controls.target.x += next-offset;
     offset=next;
     sky.position.copy(camera.position);
     system.visible = distance>530;
-    overlay.hidden = !system.visible;
+    galaxy.visible = galaxyBlend>0;
+    galaxyMaterial.uniforms.reveal.value = galaxyBlend;
+    const galaxyView = galaxyBlend>.12;
+    overlay.hidden = !system.visible || galaxyView;
     zoomHint.hidden = system.visible;
     countryCount.hidden = system.visible;
-    planetCount.hidden = !system.visible;
-    if(!system.visible)return;
+    planetCount.hidden = !system.visible || galaxyView;
+    galaxyCount.hidden = !galaxyView;
+    if(overlay.hidden)return;
     camera.updateMatrixWorld();
     const focal = innerHeight / (2*Math.tan(T.MathUtils.degToRad(camera.fov/2)));
     const occupied = [];
@@ -126,8 +179,11 @@ export function addSolarSystem(globe, zoomHint) {
         occupied.push({x,y:top});
       }
     }
-  }  function resize(){
-    controls.maxDistance = 11600 / (Math.tan(T.MathUtils.degToRad(camera.fov/2))*Math.min(1.8,innerWidth/innerHeight));
+  }
+  function resize(){
+    solarViewDistance = 11600 / (Math.tan(T.MathUtils.degToRad(camera.fov/2))*Math.min(1.8,innerWidth/innerHeight));
+    controls.maxDistance = solarViewDistance*17;
+    galaxyMaterial.uniforms.pixelScale.value = controls.maxDistance * Math.min(devicePixelRatio,2);
     update();
   }
   controls.addEventListener("change",update);
