@@ -945,9 +945,11 @@
       const bookPreview = document.getElementById("book-preview");
       const coverImage = bookPreview.querySelector("img");
       let activeBook;
+      let coverPointer;
       function hideCover() {
         activeBook?.setAttribute("aria-expanded", "false");
         activeBook = null;
+        coverPointer = null;
         bookPreview.hidden = true;
       }
       function positionCover() {
@@ -957,17 +959,22 @@
         const gap = 12;
         let left = rect.right + gap;
         let top = rect.top + (rect.height - height) / 2;
-        if (left + width > innerWidth - gap) {
+        if (coverPointer) {
+          left = coverPointer.x + gap;
+          if (left + width > innerWidth - gap) left = coverPointer.x - width - gap;
+          top = coverPointer.y - height / 2;
+        } else if (left + width > innerWidth - gap) {
           left = rect.left;
           top = rect.top >= height + gap ? rect.top - height - gap : rect.bottom + gap;
         }
         bookPreview.style.left = Math.max(gap, Math.min(left, innerWidth - width - gap)) + "px";
         bookPreview.style.top = Math.max(gap, Math.min(top, innerHeight - height - gap)) + "px";
       }
-      function showCover(button) {
+      function showCover(button, pointer) {
         if (activeBook === button) return;
         hideCover();
         activeBook = button;
+        coverPointer = pointer;
         button.setAttribute("aria-expanded", "true");
         coverImage.alt = button.textContent + " book cover";
         coverImage.src = "./public/covers/" + button.dataset.cover + ".jpg";
@@ -977,7 +984,12 @@
       coverImage.addEventListener("load", positionCover);
       document.querySelectorAll(".book-title").forEach(button => {
         button.addEventListener("pointerenter", event => {
-          if (event.pointerType === "mouse") showCover(button);
+          if (event.pointerType === "mouse") showCover(button, { x: event.clientX, y: event.clientY });
+        });
+        button.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse" || activeBook !== button) return;
+          coverPointer = { x: event.clientX, y: event.clientY };
+          positionCover();
         });
         button.addEventListener("pointerleave", event => {
           if (event.pointerType === "mouse" && activeBook === button) hideCover();
