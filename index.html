@@ -105,13 +105,7 @@
 
       .name-nayel {
         position: relative;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
-        font: inherit;
-        letter-spacing: inherit;
-        cursor: pointer;
+        display: inline-block;
       }
 
       .name-ink {
@@ -606,8 +600,8 @@
     <div class="intro-page">
       <div class="main-container">
       <div class="content">
-        <h1>
-          <button type="button" class="name-nayel" id="name-nayel" aria-description="pronounced like the river">nayel<svg class="name-ink name-underline" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
+        <h1 aria-description="nayel is pronounced like the river">
+          <span class="name-nayel">nayel<svg class="name-ink name-underline" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
                 <path pathLength="1" style="--duration: 320ms" stroke-width="3.6" d="M3 5 Q35 2.4 65 3.8 T117 3" />
               </svg><svg class="name-ink name-note" viewBox="0 0 200 19" stroke-width="1.35" aria-hidden="true">
                 <path transform="translate(1 0)" style="--delay: 320ms; --duration: 101ms" pathLength="1" d="M2 6Q2 10 0 17M2 9Q7 2 8 7Q9 11 3 12" />
@@ -632,7 +626,7 @@
                 <path transform="translate(173.20000000000005 0)" style="--delay: 1851ms; --duration: 88ms" pathLength="1" d="M1 6Q1 10 3 13Q6 10 8 5" />
                 <path transform="translate(182.00000000000006 0)" style="--delay: 1927ms; --duration: 96ms" pathLength="1" d="M1 10Q8 9 6 6Q3 4 1 9Q0 15 8 11" />
                 <path transform="translate(190.80000000000007 0)" style="--delay: 2011ms; --duration: 87ms" pathLength="1" d="M1 12L2 6L2 10Q5 3 7 6" />
-              </svg></button><span id="name-rest"> rehman</span>
+              </svg></span><span id="name-rest"> rehman</span>
         </h1>
         <div class="bio">
           <p>
@@ -1154,7 +1148,6 @@
         nameHeading.addEventListener("pointerenter", function (e) {
           if (e.pointerType === "mouse") resetPhoto();
         });
-        nameHeading.addEventListener("click", resetPhoto);
       })();
 
       (function () {
@@ -1341,7 +1334,6 @@
         var nameHeading = document.querySelector("h1");
         if (nameHeading) {
           nameHeading.addEventListener("mouseenter", stop);
-          nameHeading.addEventListener("click", stop);
         }
       })();
 
