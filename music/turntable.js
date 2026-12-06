@@ -111,19 +111,73 @@ const dialTarget = part(new THREE.SphereGeometry(.42,16,12),
   new THREE.MeshBasicMaterial({visible:false}),dial.position.x,dial.position.y,dial.position.z);
 const pointer = new THREE.Vector2();
 const ray = new THREE.Raycaster();
-function controlAt(event) {
-  const bounds = renderer.domElement.getBoundingClientRect();
+const canvas = renderer.domElement;
+canvas.style.touchAction = "none";
+const outerAngle = -.4;
+const innerAngle = -.99;
+arm.rotation.y = outerAngle;
+const needleTarget = part(new THREE.SphereGeometry(.25,16,12),
+  new THREE.MeshBasicMaterial({visible:false}),-.2,0,2.02,arm);
+const armPlane = new THREE.Plane(new THREE.Vector3(0,1,0),-arm.position.y);
+const intersection = new THREE.Vector3();
+let drag = null;
+let ignoreClick = false;
+
+function updateRay(event) {
+  const bounds = canvas.getBoundingClientRect();
   pointer.set(((event.clientX-bounds.left)/bounds.width)*2-1,1-((event.clientY-bounds.top)/bounds.height)*2);
   ray.setFromCamera(pointer,camera);
-  const hit = ray.intersectObjects([face,dialTarget],false)[0];
-  if (hit) return hit.object === dialTarget ? "next" : "toggle";
 }
-renderer.domElement.addEventListener("pointermove", event => {
-  if (event.pointerType === "mouse") renderer.domElement.style.cursor = controlAt(event) ? "pointer" : "";
+function controlAt(event) {
+  updateRay(event);
+  const hit = ray.intersectObjects([arm, face, dialTarget],true)[0];
+  if (!hit) return;
+  if (hit.object === face) return "toggle";
+  if (hit.object === dialTarget) return "next";
+  return "needle";
+}
+function pointerAngle() {
+  ray.ray.intersectPlane(armPlane,intersection);
+  return Math.atan2(intersection.x-arm.position.x,intersection.z-arm.position.z);
+}
+function dragAngle(event) {
+  updateRay(event);
+  return THREE.MathUtils.clamp(pointerAngle()+drag.offset,innerAngle,outerAngle);
+}
+canvas.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  ignoreClick = false;
+  if (controlAt(event) !== "needle" || !Number.isFinite(audio.duration)) return;
+  drag = {id:event.pointerId, offset:arm.rotation.y-pointerAngle(), src:audio.currentSrc};
+  ignoreClick = true;
+  canvas.setPointerCapture(event.pointerId);
+  canvas.style.cursor = "grabbing";
 });
-renderer.domElement.addEventListener("click", event => {
+canvas.addEventListener("pointermove", event => {
+  if (drag?.id === event.pointerId) {
+    arm.rotation.y = dragAngle(event);
+  } else if (!drag && event.pointerType === "mouse") {
+    const target = controlAt(event);
+    canvas.style.cursor = target === "needle" ? "grab" : target ? "pointer" : "";
+  }
+});
+canvas.addEventListener("pointerup", event => {
+  if (drag?.id !== event.pointerId) return;
+  if (drag.src === audio.currentSrc && Number.isFinite(audio.duration)) {
+    arm.rotation.y = dragAngle(event);
+    const fraction = (arm.rotation.y-outerAngle)/(innerAngle-outerAngle);
+    audio.currentTime = fraction*Math.max(0,audio.duration-.1);
+  }
+  canvas.releasePointerCapture(event.pointerId);
+});
+canvas.addEventListener("lostpointercapture", () => {
+  drag = null;
+  canvas.style.cursor = "";
+});
+canvas.addEventListener("click", event => {
+  if (ignoreClick) return;
   const control = controlAt(event);
-  if (control) document.getElementById(control).click();
+  if (control === "toggle" || control === "next") document.getElementById(control).click();
 });
 disc(.045,.018,surface(0xb25b32),1.83,.326,1.38);
 function resize(){
@@ -141,6 +195,9 @@ renderer.setAnimationLoop(now=>{
   const playing=!audio.paused && !audio.ended && audio.readyState>=2;
   speed=THREE.MathUtils.damp(speed,playing?3.49:0,3,dt);
   if(!reduced.matches)vinyl.rotation.y-=speed*dt;
-  arm.rotation.y=THREE.MathUtils.damp(arm.rotation.y,playing?-.54:0,4,dt);
+  if (!drag) {
+    const progress = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.currentTime/audio.duration : 0;
+    arm.rotation.y = THREE.MathUtils.lerp(outerAngle,innerAngle,progress);
+  }
   renderer.render(scene,camera);
 });

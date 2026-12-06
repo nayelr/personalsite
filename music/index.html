@@ -28,13 +28,13 @@
   <main>
     <nav><a href="/">← nayel rehman</a></nav>
     <div id="stage" role="img" aria-label="Walnut record player with Moon River on the turntable"></div>
-    <p class="hint">tap the vinyl to play or pause · tap the silver dial to skip</p>
+    <p class="hint">drag the needle to seek · tap the vinyl to play or pause · tap the dial to skip</p>
     <footer>
       <div><h1>moon river</h1><p>frank ocean</p></div>
       <button id="toggle" type="button">play preview</button>
       <button id="next" type="button" aria-label="next track">next</button>
     </footer>
-    <a class="source" href="https://music.apple.com/us/album/moon-river/1349524897?i=1349524898">full track on apple music ↗</a>
+    <a class="source" href="https://open.spotify.com/track/41cpvQ2GyGb2BRdIRSsTqK">full track on spotify ↗</a>
     <p id="error" role="status"></p>
     <audio id="track" preload="auto"></audio>
   </main>
@@ -46,7 +46,7 @@
       error.textContent = "";
       return track.play().catch(reason => {
         if (reason.name !== "NotAllowedError" && reason.name !== "AbortError") {
-          error.textContent = "preview unavailable. listen on apple music above.";
+          error.textContent = "preview unavailable. listen on spotify above.";
         }
       });
     }
@@ -54,27 +54,27 @@
   {
     "title": "moon river",
     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/8d/f7/5e8df7d6-b37d-4f60-5c8f-1bed12d02f57/mzaf_1175748968697392479.plus.aac.p.m4a",
-    "link": "https://music.apple.com/us/album/moon-river/1349524897?i=1349524898"
+    "link": "https://open.spotify.com/track/41cpvQ2GyGb2BRdIRSsTqK"
   },
   {
     "title": "good guy",
     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/d4/24/49d424d4-497a-91b1-1eeb-21297b388039/mzaf_2809852115452507548.plus.aac.p.m4a",
-    "link": "https://music.apple.com/us/album/good-guy/1146195596?i=1146195719"
+    "link": "https://open.spotify.com/track/2JUqYobT8NvARdPmc4ES2x"
   },
   {
     "title": "white ferrari",
     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a",
-    "link": "https://music.apple.com/us/album/white-ferrari/1146195596?i=1146195725"
+    "link": "https://open.spotify.com/track/2LMkwUfqC6S6s6qDVlEuzV"
   },
   {
     "title": "ivy",
     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/73/d7/1673d707-48e2-01fc-95de-1167d0e56b0a/mzaf_16050809593139320086.plus.aac.p.m4a",
-    "link": "https://music.apple.com/us/album/ivy/1146195596?i=1146195713"
+    "link": "https://open.spotify.com/track/2ZWlPOoWh0626oTaHrnl2a"
   },
   {
     "title": "futura free",
     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/7b/53/8d7b53ed-1a6c-d87d-459a-f51854bd1500/mzaf_2220082779574598131.plus.aac.p.m4a",
-    "link": "https://music.apple.com/us/album/futura-free/1146195596?i=1146195728"
+    "link": "https://open.spotify.com/track/5k8LB57xOq8UUNVaKWSqrf"
   }
 ];
     let current = 0;
