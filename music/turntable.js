@@ -77,10 +77,17 @@ const pressing = texture(ctx=>{
   const sheen=ctx.createConicGradient(0,512,512);
   for(const [p,c] of [[0,"#ffffff00"],[.15,"#dad7cf30"],[.28,"#ffffff00"],[.51,"#ffffff00"],[.66,"#dad7cf25"],[.8,"#ffffff00"],[1,"#ffffff00"]])sheen.addColorStop(p,c);
   ctx.fillStyle=sheen;ctx.fillRect(0,0,1024,1024);
-  ctx.fillStyle="#b6c7c2";ctx.beginPath();ctx.arc(512,512,158,0,Math.PI*2);ctx.fill();
-  ctx.textAlign="center";ctx.fillStyle="#26332f";ctx.font="italic 42px Georgia";ctx.fillText("moon river",512,477);
-  ctx.font="22px Georgia";ctx.fillText("frank ocean",512,574);
 });
+function updateLabel() {
+  const ctx = pressing.image.getContext("2d");
+  ctx.fillStyle="#b6c7c2";ctx.beginPath();ctx.arc(512,512,158,0,Math.PI*2);ctx.fill();
+  ctx.textAlign="center";ctx.fillStyle="#26332f";ctx.font="italic 42px Georgia";
+  ctx.fillText(document.querySelector("h1").textContent,512,477,260);
+  ctx.font="22px Georgia";ctx.fillText("frank ocean",512,574);
+  pressing.needsUpdate = true;
+}
+updateLabel();
+window.addEventListener("songchange", updateLabel);
 const face=part(new THREE.CircleGeometry(1.59,160),new THREE.MeshStandardMaterial({map:pressing,roughness:.4}),0,.019,0,vinyl);
 face.rotation.x=-Math.PI/2;
 disc(.045,.11,silver,cx,.56,0);
