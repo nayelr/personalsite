@@ -123,7 +123,6 @@
         stroke: currentColor;
         stroke-linecap: round;
         stroke-linejoin: round;
-        opacity: 0;
       }
 
       .name-underline {
@@ -142,8 +141,7 @@
         transform-origin: left center;
       }
 
-      .annotating .name-ink { opacity: 1; }
-      .annotating .name-ink path {
+      .name-ink path {
         stroke-dasharray: 1;
         animation: draw-ink var(--duration, 180ms) ease-out var(--delay, 0ms) both;
       }
@@ -155,7 +153,7 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .annotating .name-ink path { animation: none; }
+        .name-ink path { animation: none; }
       }
 
       .name-tooltip {
@@ -835,26 +833,6 @@
             );
           })
           .catch(function () {});
-      })();
-
-      (function () {
-        var name = document.getElementById("name-nayel");
-        var hideTimer;
-        function annotate() {
-          clearTimeout(hideTimer);
-          name.classList.remove("annotating");
-          void name.offsetWidth;
-          name.classList.add("annotating");
-          hideTimer = setTimeout(function () { name.classList.remove("annotating"); }, 6500);
-        }
-        annotate();
-        name.addEventListener("pointerenter", function (event) {
-          if (event.pointerType === "mouse") annotate();
-        });
-        name.addEventListener("focus", function () {
-          if (name.matches(":focus-visible")) annotate();
-        });
-        name.addEventListener("click", annotate);
       })();
 
       (function () {
