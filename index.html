@@ -482,33 +482,18 @@
       .facts-link:hover, .facts-link:focus-visible { border-color: currentColor; }
 
       .facts-page { border-top: 1px solid #cbc5bb; }
-      .facts-copy { order: 0; font-size: 1.0625rem; line-height: 1.65; }
-      .facts-copy h2 { font: inherit; margin: 0 0 0.4rem; }
-      .facts-copy p { margin: 0; }
-      .facts-copy p + p { margin-top: 1rem; }
-      .facts-copy h2 ~ h2 { margin-top: 1.75rem; }
-      .facts-trigger {
-        background: transparent;
-        border: 0;
-        padding: 0;
-        color: #506c9a;
-        font: inherit;
-        cursor: pointer;
-        text-align: left;
+      .media-grid {
+        align-items: start;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        font-size: 1.0625rem;
+        line-height: 1.65;
       }
-      .facts-trigger:hover, .facts-trigger:focus-visible { text-decoration: underline; }
-      .facts-page .image-frame img {
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: 100%;
-        aspect-ratio: auto;
-        justify-self: center;
-      }
-      .facts-page .image-frame img[hidden] { display: none; }
-      .facts-page .image-frame { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+      .media-grid h2 { font-size: 1.25rem; font-weight: 400; margin: 0 0 1rem; }
+      .media-grid p { margin: 0; }
+      .media-grid p + p { margin-top: 1rem; }
+      .media-grid small { color: #605d58; }
       @media (max-width: 46rem) {
-        .facts-copy { order: 3; }
+        .media-grid { grid-template-columns: 1fr; gap: 2rem; }
       }
     </style>
   </head>
@@ -794,24 +779,16 @@
       <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">media i love</button>
     </div>
     <section hidden class="facts-page" id="fun-facts" aria-label="media i love" tabindex="-1">
-      <div class="main-container">
-        <div class="facts-copy">
+      <div class="main-container media-grid">
+        <section>
           <h2>quotes</h2>
-          <p><button type="button" class="facts-trigger" data-preview="jobs-preview">stay hungry stay foolish</button><br>
+          <p>stay hungry stay foolish<br>
             <small>&mdash; steve jobs, stanford 2005</small></p>
           <p>hell is full of men who swore they'd change tomorrow<br>
             <small>&mdash; author unknown</small></p>
-          <h2>movies</h2>
-          <h2>books</h2>
-        </div>
-        <div class="image-container">
-          <div class="image-frame">
-            <img id="jobs-preview" loading="lazy" src="./public/stanford-commencement.jpg" alt="Steve Jobs speaking at Stanford commencement" />
-          </div>
-          <div class="caption-area">
-            <p class="image-caption" data-caption-for="jobs-preview">steve jobs, stanford 2005</p>
-          </div>
-        </div>
+        </section>
+        <section><h2>movies</h2></section>
+        <section><h2>books</h2></section>
       </div>
     </section>
     </main>
@@ -821,22 +798,6 @@
     <script>
       const factsButton = document.querySelector(".facts-link");
       const factsPage = document.getElementById("fun-facts");
-      factsPage.querySelectorAll(".facts-trigger").forEach((trigger) => {
-        function showPreview() {
-          const id = trigger.dataset.preview;
-          factsPage.querySelectorAll(".image-frame img").forEach((img) => {
-            img.hidden = img.id !== id;
-          });
-          factsPage.querySelectorAll("[data-caption-for]").forEach((caption) => {
-            caption.hidden = caption.dataset.captionFor !== id;
-          });
-        }
-        trigger.addEventListener("pointerenter", (event) => {
-          if (event.pointerType === "mouse") showPreview();
-        });
-        trigger.addEventListener("focus", showPreview);
-        trigger.addEventListener("click", showPreview);
-      });
       factsButton.addEventListener("click", () => {
         factsPage.hidden = false;
         factsButton.setAttribute("aria-expanded", "true");
