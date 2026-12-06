@@ -1,7 +1,7 @@
 import * as T from "./music/vendor/three.module.min.js";
 
 // Distances and radii are compressed separately to keep all eight planets legible.
-export function addSolarSystem(globe, hint) {
+export function addSolarSystem(globe) {
   const scene = globe.scene();
   const camera = globe.camera();
   const controls = globe.controls();
@@ -99,8 +99,6 @@ export function addSolarSystem(globe, hint) {
     offset=next;
     sky.position.copy(camera.position);
     system.visible = distance>530;
-    const message = distance>2300 ? "solar system · zoom in to return to earth" : "zoom out to explore the solar system";
-    if (hint.textContent !== message) hint.textContent = message;
     overlay.hidden = !system.visible;
     if(!system.visible)return;
     camera.updateMatrixWorld();
