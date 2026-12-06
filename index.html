@@ -481,19 +481,33 @@
       .facts-link::after { content: ''; position: absolute; inset: -7px -3px; }
       .facts-link:hover, .facts-link:focus-visible { border-color: currentColor; }
 
-      .facts-page {
-        min-height: 100svh;
-        border-top: 1px solid #cbc5bb;
-        padding: clamp(4rem, 12vh, 8rem) clamp(1.25rem, 6vw, 2rem);
+      .facts-page { border-top: 1px solid #cbc5bb; }
+      .facts-copy { order: 0; font-size: 1.0625rem; line-height: 1.65; }
+      .facts-copy h2 { font: inherit; margin: 0 0 0.4rem; }
+      .facts-copy p { margin: 0; }
+      .facts-copy h2 + h2 { margin-top: 1.75rem; }
+      .facts-trigger {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: #506c9a;
+        font: inherit;
+        cursor: pointer;
+        text-align: left;
       }
-      .facts-inner { max-width: 62rem; margin-inline: auto; }
-      .facts-inner h2 {
-        max-width: 32rem;
-        margin: 2.5rem 0 0;
-        padding-top: 1rem;
-        border-top: 1px solid #cbc5bb;
-        font-size: 1.125rem;
-        font-weight: 400;
+      .facts-trigger:hover, .facts-trigger:focus-visible { text-decoration: underline; }
+      .facts-page .image-frame img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: auto;
+        justify-self: center;
+      }
+      .facts-page .image-frame img[hidden] { display: none; }
+      .facts-page .image-frame { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+      @media (max-width: 46rem) {
+        .facts-copy { order: 3; }
       }
     </style>
   </head>
@@ -779,10 +793,23 @@
       <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more</button>
     </div>
     <section hidden class="facts-page" id="fun-facts" aria-label="more" tabindex="-1">
-      <div class="facts-inner">
-        <h2>favorite songs</h2>
-        <h2>quotes</h2>
-        <p>stay hungry stay foolish<br><small>&mdash; steve jobs, stanford 2005</small></p>
+      <div class="main-container">
+        <div class="facts-copy">
+          <h2><button type="button" class="facts-trigger" data-preview="wrapped-preview">favorite songs</button></h2>
+          <h2>quotes</h2>
+          <p><button type="button" class="facts-trigger" data-preview="jobs-preview">stay hungry stay foolish</button><br>
+            <small>&mdash; steve jobs, stanford 2005</small></p>
+        </div>
+        <div class="image-container">
+          <div class="image-frame">
+            <img id="wrapped-preview" loading="lazy" src="./public/spotify-wrapped-2026.png" alt="Spotify Wrapped top songs and artists" />
+            <img id="jobs-preview" hidden loading="lazy" src="./public/stanford-commencement.jpg" alt="Steve Jobs speaking at Stanford commencement" />
+          </div>
+          <div class="caption-area">
+            <p class="image-caption" data-caption-for="wrapped-preview">my 2026 spotify wrapped</p>
+            <p class="image-caption" data-caption-for="jobs-preview" hidden>steve jobs, stanford 2005</p>
+          </div>
+        </div>
       </div>
     </section>
     </main>
@@ -792,6 +819,22 @@
     <script>
       const factsButton = document.querySelector(".facts-link");
       const factsPage = document.getElementById("fun-facts");
+      factsPage.querySelectorAll(".facts-trigger").forEach((trigger) => {
+        function showPreview() {
+          const id = trigger.dataset.preview;
+          factsPage.querySelectorAll(".image-frame img").forEach((img) => {
+            img.hidden = img.id !== id;
+          });
+          factsPage.querySelectorAll("[data-caption-for]").forEach((caption) => {
+            caption.hidden = caption.dataset.captionFor !== id;
+          });
+        }
+        trigger.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "mouse") showPreview();
+        });
+        trigger.addEventListener("focus", showPreview);
+        trigger.addEventListener("click", showPreview);
+      });
       factsButton.addEventListener("click", () => {
         factsPage.hidden = false;
         factsButton.setAttribute("aria-expanded", "true");
