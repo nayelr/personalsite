@@ -61,7 +61,7 @@
     if (value.length === target.length) {
       clearInterval(timer);
 
-      status.textContent = Math.round(correct / target.length * 100) + "% accuracy";
+      status.textContent = Math.round(correct / target.length * 100) + "% accuracy · shift+enter to restart";
       input.readOnly = true;
       status.scrollIntoView({ block: "nearest" });
     }
@@ -76,7 +76,7 @@
     input.value = "";
     input.readOnly = false;
     started = 0;
-    status.textContent = "type the bio · space between paragraphs";
+    status.textContent = "type the bio · space between paragraphs · shift+enter to restart";
     render();
     input.focus({ preventScroll: true });
     glyphs[0].scrollIntoView({ block: "center" });
@@ -89,7 +89,14 @@
     }
     render();
   });
-  input.addEventListener("keydown", event => {
+  document.addEventListener("keydown", event => {
+    if (test.hidden || event.isComposing) return;
+    if (event.key === "Enter" && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if (!event.repeat) setActive(true);
+      return;
+    }
+    if (event.target !== input) return;
     if (event.key === "Escape") setActive(false);
   });
   passage.addEventListener("click", () => input.focus({ preventScroll: true }));
