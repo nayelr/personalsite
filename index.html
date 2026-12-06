@@ -493,6 +493,29 @@
       @media (max-width: 46rem) {
         .media-grid { grid-template-columns: 1fr; gap: 2rem; }
       }
+      .book-title {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #506c9a;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .book-title:hover, .book-title:focus-visible { text-decoration: underline; }
+      #book-preview {
+        position: fixed;
+        z-index: 8;
+        margin: 0;
+        pointer-events: none;
+      }
+      #book-preview img {
+        display: block;
+        max-width: min(11rem, 44vw);
+        max-height: min(16rem, 35vh);
+        border-radius: 0.4rem;
+        box-shadow: 0 5px 18px #28231c33;
+      }
     </style>
   </head>
   <body>
@@ -791,20 +814,74 @@
         </section>
         <section>
           <h2>books</h2>
-          <p>outliers<br><small>&mdash; malcolm gladwell</small></p>
-          <p>freakonomics<br><small>&mdash; steven d. levitt &amp; stephen j. dubner</small></p>
-          <p>the algebra of happiness<br><small>&mdash; scott galloway</small></p>
-          <p>the great gatsby<br><small>&mdash; f. scott fitzgerald</small></p>
-          <p>kitchen confidential<br><small>&mdash; anthony bourdain</small></p>
+          <p><button type="button" class="book-title" data-cover="outliers" aria-expanded="false" aria-controls="book-preview">outliers</button><br><small>&mdash; malcolm gladwell</small></p>
+          <p><button type="button" class="book-title" data-cover="freakonomics" aria-expanded="false" aria-controls="book-preview">freakonomics</button><br><small>&mdash; steven d. levitt &amp; stephen j. dubner</small></p>
+          <p><button type="button" class="book-title" data-cover="algebra" aria-expanded="false" aria-controls="book-preview">the algebra of happiness</button><br><small>&mdash; scott galloway</small></p>
+          <p><button type="button" class="book-title" data-cover="gatsby" aria-expanded="false" aria-controls="book-preview">the great gatsby</button><br><small>&mdash; f. scott fitzgerald</small></p>
+          <p><button type="button" class="book-title" data-cover="kitchen" aria-expanded="false" aria-controls="book-preview">kitchen confidential</button><br><small>&mdash; anthony bourdain</small></p>
         </section>
         <section><h2>products</h2></section>
       </div>
     </section>
     </main>
+    <figure id="book-preview" hidden><img alt="" /></figure>
 
     <div class="name-tooltip" id="hover-tip"></div>
 
     <script>
+      const bookPreview = document.getElementById("book-preview");
+      const coverImage = bookPreview.querySelector("img");
+      let activeBook;
+      function hideCover() {
+        activeBook?.setAttribute("aria-expanded", "false");
+        activeBook = null;
+        bookPreview.hidden = true;
+      }
+      function positionCover() {
+        if (!activeBook || bookPreview.hidden) return;
+        const rect = activeBook.getBoundingClientRect();
+        const { width, height } = bookPreview.getBoundingClientRect();
+        const gap = 12;
+        let left = rect.right + gap;
+        let top = rect.top + (rect.height - height) / 2;
+        if (left + width > innerWidth - gap) {
+          left = rect.left;
+          top = rect.top >= height + gap ? rect.top - height - gap : rect.bottom + gap;
+        }
+        bookPreview.style.left = Math.max(gap, Math.min(left, innerWidth - width - gap)) + "px";
+        bookPreview.style.top = Math.max(gap, Math.min(top, innerHeight - height - gap)) + "px";
+      }
+      function showCover(button) {
+        if (activeBook === button) return;
+        hideCover();
+        activeBook = button;
+        button.setAttribute("aria-expanded", "true");
+        coverImage.alt = button.textContent + " book cover";
+        coverImage.src = "./public/covers/" + button.dataset.cover + ".jpg";
+        bookPreview.hidden = false;
+        positionCover();
+      }
+      coverImage.addEventListener("load", positionCover);
+      document.querySelectorAll(".book-title").forEach(button => {
+        button.addEventListener("pointerenter", event => {
+          if (event.pointerType === "mouse") showCover(button);
+        });
+        button.addEventListener("pointerleave", event => {
+          if (event.pointerType === "mouse" && activeBook === button) hideCover();
+        });
+        button.addEventListener("focus", () => {
+          if (button.matches(":focus-visible")) showCover(button);
+        });
+        button.addEventListener("blur", () => { if (activeBook === button) hideCover(); });
+        button.addEventListener("click", () => showCover(button));
+      });
+      document.addEventListener("pointerdown", event => {
+        if (!event.target.closest(".book-title")) hideCover();
+      });
+      document.addEventListener("keydown", event => { if (event.key === "Escape") hideCover(); });
+      window.addEventListener("scroll", hideCover, { passive: true });
+      window.addEventListener("resize", hideCover);
+
       const factsButton = document.querySelector(".facts-link");
       const factsPage = document.getElementById("fun-facts");
       factsButton.addEventListener("click", () => {
