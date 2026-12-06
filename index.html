@@ -479,6 +479,31 @@
       .facts-link::after { content: ''; position: absolute; inset: -7px -3px; }
       .facts-link:hover, .facts-link:focus-visible { border-color: currentColor; }
 
+      .more-pal {
+        position: absolute;
+        width: 22px;
+        height: 25px;
+        bottom: 100%;
+        left: calc(50% - 11px);
+        color: #514c45;
+        overflow: visible;
+        pointer-events: none;
+        visibility: hidden;
+      }
+      .facts-link.pal-ready[aria-expanded="false"] .more-pal { visibility: visible; }
+      @media (prefers-reduced-motion: no-preference) {
+        .pal-ready[aria-expanded="false"] .more-hop {
+          transform-origin: 14px 30px;
+          animation: little-hop 2.4s infinite;
+        }
+        @keyframes little-hop {
+          0%, 48%, 100% { transform: none; }
+          55% { transform: scale(1.08, .84); animation-timing-function: ease-out; }
+          69% { transform: translateY(-10px) rotate(-7deg); animation-timing-function: ease-in; }
+          82% { transform: scale(1.09, .86); }
+          89% { transform: none; }
+        }
+      }
       .facts-page { border-top: 1px solid #cbc5bb; }
       .media-grid {
         align-items: start;
@@ -796,7 +821,13 @@
         </div>
       </div>
       </div>
-      <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more</button>
+      <button class="facts-link" type="button" aria-controls="fun-facts" aria-expanded="false">more<svg class="more-pal" aria-hidden="true" focusable="false" viewBox="0 0 28 32">
+        <g class="more-hop" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="14" cy="10" r="4.5" fill="#e8e4dc"/>
+          <path d="M13 5.5q-2-3-3-2 M14 15l-.5 7 M13.8 17l-4 2-3-3 M14 17l4-1 2-4 M13.5 22l-3 4-.5 4H8 M13.5 22l3.5 4 .5 4H20"/>
+          <path d="M14.7 10h.1 M17 10h.1 M15 12q1 .8 1.9-.3" stroke-width=".9"/>
+        </g>
+      </svg></button>
     </div>
     <section hidden class="facts-page" id="fun-facts" aria-label="more" tabindex="-1">
       <div class="main-container media-grid">
@@ -889,6 +920,24 @@
       window.addEventListener("resize", hideCover);
 
       const factsButton = document.querySelector(".facts-link");
+      let remainingViewTime = 10000;
+      let viewStarted;
+      let palTimer;
+      function countViewTime() {
+        if (document.hidden) {
+          if (viewStarted !== undefined) remainingViewTime -= performance.now() - viewStarted;
+          clearTimeout(palTimer);
+          viewStarted = undefined;
+          return;
+        }
+        viewStarted = performance.now();
+        palTimer = setTimeout(() => {
+          factsButton.classList.add("pal-ready");
+          document.removeEventListener("visibilitychange", countViewTime);
+        }, remainingViewTime);
+      }
+      document.addEventListener("visibilitychange", countViewTime);
+      countViewTime();
       const factsPage = document.getElementById("fun-facts");
       factsButton.addEventListener("click", () => {
         factsPage.hidden = false;
