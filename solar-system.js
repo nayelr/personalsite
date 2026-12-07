@@ -18,7 +18,7 @@ export function addSolarSystem(globe, zoomHint) {
   const lunarNormals = lunarSurface.attributes.normal;
   const uv = lunarSurface.attributes.uv;
   const normal = new T.Vector3();
-  const sunlight = new T.Vector3(-1, .36, .45).normalize();
+  const sunlight = new T.Vector3(-1, .18, -.32).normalize();
   const lunarColors = new T.Float32BufferAttribute(new Float32Array(lunarNormals.count*3), 3);
   lunarSurface.setAttribute("color", lunarColors);
   function shadeMoon(pixels) {
@@ -30,7 +30,7 @@ export function addSolarSystem(globe, zoomHint) {
         const y = Math.round((1-uv.getY(i))*(pixels.height-1));
         albedo = (pixels.data[(y*pixels.width+x)*4]/255)**1.6;
       }
-      const light = albedo * (.17 + 1.1*Math.max(0, normal.dot(sunlight)));
+      const light = albedo * (.035 + 1.35*Math.max(0, normal.dot(sunlight)));
       lunarColors.setXYZ(i, light, light, light);
     }
     lunarColors.needsUpdate = true;
@@ -39,15 +39,16 @@ export function addSolarSystem(globe, zoomHint) {
   const lunarMap = new Image();
   lunarMap.onload = () => {
     const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 128;
+    canvas.width = 512;
+    canvas.height = 256;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(lunarMap, 0, 0, canvas.width, canvas.height);
     shadeMoon(ctx.getImageData(0, 0, canvas.width, canvas.height));
   };
-  lunarMap.src = "./public/moon-1024.jpg";
-  const moon = new T.Mesh(lunarSurface, new T.MeshBasicMaterial({vertexColors: true}));
+  // LRO Wide Angle Camera color mosaic, NASA Scientific Visualization Studio, ID 4720.
+  lunarMap.src = "./public/moon-lroc-2k.jpg";
+  const moon = new T.Mesh(lunarSurface, new T.MeshBasicMaterial({vertexColors: true, transparent: true}));
   scene.add(moon);
   const orbitStart = performance.now();
   function orbitMoon() {
@@ -192,6 +193,9 @@ export function addSolarSystem(globe, zoomHint) {
     controls.target.x += next-offset;
     offset=next;
     sky.position.copy(camera.position);
+    const lunarReveal = T.MathUtils.smoothstep(distance, 350, 420);
+    moon.visible = lunarReveal > 0 && galaxyBlend === 0;
+    moon.material.opacity = lunarReveal;
     system.visible = distance>530;
     galaxy.visible = galaxyBlend>0;
     galaxyMaterial.uniforms.reveal.value = galaxyBlend;

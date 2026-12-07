@@ -136,7 +136,8 @@
 
     <script src="https://unpkg.com/globe.gl@2.34.5/dist/globe.gl.min.js"></script>
     <script type="module">
-      import { addSolarSystem } from "./solar-system.js?v=lunar-1";
+      import { nileChannels } from "./nile.js";
+      import { addSolarSystem } from "./solar-system.js?v=nile-1";
       (function () {
         var visited = {
           "United States of America": { label: "usa" },
@@ -167,7 +168,7 @@
           Vatican: { label: "vatican city" },
         };
 
-        // tiny countries missing from the 110m map — mark with pulsing rings
+        // tiny countries missing from the 110m map — mark with small dots
         var tinySpots = [
           { lat: 35.9, lng: 14.5, name: "malta" },
           { lat: 1.35, lng: 103.82, name: "singapore" },
@@ -232,26 +233,31 @@
               })
               .polygonsTransitionDuration(200);
 
-            // pulsing rings + dots for the tiny ones
-            globe
-              .ringsData(tinySpots)
-              .ringColor(function () {
-                return function (t) {
-                  return "rgba(255, 211, 143, " + (1 - t) * 0.6 + ")";
-                };
-              })
-              .ringAltitude(0.012)
-              .ringMaxRadius(3.2)
-              .ringPropagationSpeed(1.2)
-              .ringRepeatPeriod(1400);
+            // A continuous blue channel with a narrower, downstream glint.
+            const channels = nileChannels.flatMap(route => [false, true].map(flow => ({
+              flow,
+              points: route.map(([lng, lat]) => [lng, lat, flow ? 0.021 : 0.013])
+            })));
+            globe.pathsData(channels)
+              .pathPoints("points")
+              .pathPointLng(point => point[0])
+              .pathPointLat(point => point[1])
+              .pathPointAlt(point => point[2])
+              .pathColor(d => d.flow ? "#b3fcf2" : "#147f9b")
+              .pathStroke(d => d.flow ? 1.1 : 2.4)
+              .pathDashLength(d => d.flow ? 0.14 : 1)
+              .pathDashGap(d => d.flow ? 0.86 : 0)
+              .pathDashAnimateTime(d => d.flow ? 3800 : 0)
+              .pathLabel(() => "nile river")
+              .pathTransitionDuration(0);
 
             globe
               .pointsData(tinySpots)
               .pointColor(function () {
                 return VISITED;
               })
-              .pointAltitude(0.015)
-              .pointRadius(0.35)
+              .pointAltitude(0.008)
+              .pointRadius(0.23)
               .pointLabel(function (d) {
                 return '<div class="globe-tooltip">' + d.name + "</div>";
               });
