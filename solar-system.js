@@ -13,6 +13,49 @@ export function addSolarSystem(globe, zoomHint) {
   system.position.x = -earthOrbit;
   scene.add(system);
 
+  // Keep the Moon in Earth's frame even when the solar overview is hidden.
+  const lunarSurface = new T.SphereGeometry(27, 192, 96);
+  const lunarNormals = lunarSurface.attributes.normal;
+  const uv = lunarSurface.attributes.uv;
+  const normal = new T.Vector3();
+  const sunlight = new T.Vector3(-1, .36, .45).normalize();
+  const lunarColors = new T.Float32BufferAttribute(new Float32Array(lunarNormals.count*3), 3);
+  lunarSurface.setAttribute("color", lunarColors);
+  function shadeMoon(pixels) {
+    for (let i = 0; i < lunarNormals.count; i++) {
+      normal.fromBufferAttribute(lunarNormals, i);
+      let albedo = .55;
+      if (pixels) {
+        const x = Math.round(uv.getX(i)*(pixels.width-1));
+        const y = Math.round((1-uv.getY(i))*(pixels.height-1));
+        albedo = (pixels.data[(y*pixels.width+x)*4]/255)**1.6;
+      }
+      const light = albedo * (.17 + 1.1*Math.max(0, normal.dot(sunlight)));
+      lunarColors.setXYZ(i, light, light, light);
+    }
+    lunarColors.needsUpdate = true;
+  }
+  shadeMoon();
+  const lunarMap = new Image();
+  lunarMap.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(lunarMap, 0, 0, canvas.width, canvas.height);
+    shadeMoon(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  };
+  lunarMap.src = "./public/moon-1024.jpg";
+  const moon = new T.Mesh(lunarSurface, new T.MeshBasicMaterial({vertexColors: true}));
+  scene.add(moon);
+  const orbitStart = performance.now();
+  function orbitMoon() {
+    const phase = (performance.now() - orbitStart) * .000055;
+    moon.position.set(169*Math.cos(phase), 64*Math.cos(phase), 181*Math.sin(phase));
+    requestAnimationFrame(orbitMoon);
+  }
+  orbitMoon();
   const bodies = [
     ["mercury", 650, 42, 2.65, "#bcb2a6"],
     ["venus", 1340, 91, -1.52, "#deb17e"],
@@ -180,7 +223,12 @@ export function addSolarSystem(globe, zoomHint) {
       }
     }
   }
+  const baseFov = camera.fov;
   function resize(){
+    // Preserve the initial Earth framing on narrow, tall screens.
+    const aspect = innerWidth / innerHeight;
+    camera.fov = T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(baseFov/2))/Math.min(1, aspect*.93)));
+    camera.updateProjectionMatrix();
     solarViewDistance = 11600 / (Math.tan(T.MathUtils.degToRad(camera.fov/2))*Math.min(1.8,innerWidth/innerHeight));
     controls.maxDistance = solarViewDistance*17;
     galaxyMaterial.uniforms.pixelScale.value = controls.maxDistance * Math.min(devicePixelRatio,2);
