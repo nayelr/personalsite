@@ -330,7 +330,7 @@
         function animate() {
           requestAnimationFrame(animate);
           game.update(performance.now());
-          if (game.active) yaw = 0.68;
+          if (game.active) yaw = 1.08;
           else if (autoSpin && !dragging) yaw += 0.0035;
           rig.rotation.y = yaw;
           renderer.render(scene, camera);

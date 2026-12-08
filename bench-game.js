@@ -7,11 +7,11 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
   const figure = new THREE.Group();
   rig.add(figure);
   figure.visible = false;
-  const shirt = 0x516981, shorts = 0x393a40, skin = 0xbb896e;
+  const auburn = 0xad5228, darkFur = 0x823b20, face = 0x47342d, cheek = 0x695048, muzzle = 0x977768;
   const up = new THREE.Vector3(0, 1, 0);
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
-  function oval(x, y, z, rx, ry, rz, color) {
-    const part = mesh(new THREE.SphereGeometry(1, 20, 14), color, figure);
+  function oval(x, y, z, rx, ry, rz, color, parent = figure) {
+    const part = mesh(new THREE.SphereGeometry(1, 20, 14), color, parent);
     part.position.set(x, y, z);
     part.scale.set(rx, ry, rz);
     return part;
@@ -27,33 +27,62 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
     place(part, a, b);
     return part;
   }
-  oval(0, 58, -28, 8, 9, 10, skin);
-  oval(0, 56, -32, 8.4, 8.5, 7.5, shorts);
-  oval(0, 57, 1, 15, 9, 24, shirt);
-  oval(0, 55, 27, 13, 7, 13, shorts);
+  // The face tilts toward the bar. Wide cheek pads frame a short, bare muzzle.
+  const head = new THREE.Group();
+  head.position.set(0, 63, -30);
+  head.rotation.x = 0.5;
+  figure.add(head);
+  oval(0, 0, 0, 11, 11, 12, auburn, head);
+  oval(0, 8, 1, 8, 4.8, 8, face, head);
+  for (const side of [-1, 1]) {
+    oval(side * 8, 6, 1, 5.2, 3.8, 8.1, cheek, head);
+    oval(side * 3.1, 12, -1.6, 1.0, 0.9, 1.1, 0x211813, head);
+    for (let i = 0; i < 3; i++) {
+      const fringe = mesh(new THREE.ConeGeometry(2.8, 8, 7), i === 1 ? auburn : darkFur, head);
+      fringe.position.set(side * (10.5 - i), 2, i * 3);
+      fringe.rotation.x = 1.9;
+      fringe.rotation.z = -side * 0.3;
+    }
+    const brow = oval(side * 3.2, 12, -3.6, 3.4, 1.1, 1.4, darkFur, head);
+    brow.rotation.y = side * 0.12;
+  }
+  oval(0, 11.8, 3.6, 5.8, 3.1, 4.1, muzzle, head);
+  oval(0, 14, 2.1, 3, 1.2, 1.8, face, head);
+  oval(0, 4, 9, 6.8, 5.2, 5.2, darkFur, head);
+  oval(0, 57, 0, 18, 10, 21, auburn);
+  oval(0, 56, 20, 13, 8, 16, darkFur);
   const arms = [-1, 1].map(side => {
-    const hip = vec(side*8, 55, 27), knee = vec(side*20, 48, 58), foot = vec(side*24, 6, 52);
-    limb(hip, knee, 6, shorts);
-    limb(knee, foot, 4.5, skin);
-    oval(foot.x, 4, 57, 6, 4, 10, shorts);
-    const shoulder = vec(side*12, 59, -10);
-    const elbow = vec(side*29, 53, -3), wrist = vec(side*31, 69, -9);
-    return { side, shoulder, upper: limb(shoulder, elbow, 4.2, shirt),
-      fore: limb(elbow, wrist, 3.3, skin), joint: oval(0,0,0,3.8,3.8,3.8,skin),
-      hand: oval(0,0,0,3.8,3.5,3.8,skin) };
+    const hip = vec(side * 8, 55, 26), knee = vec(side * 19, 38, 47), foot = vec(side * 23, 6, 43);
+    limb(hip, knee, 6.8, auburn);
+    limb(knee, foot, 4.5, darkFur);
+    oval(foot.x, 4, 47, 5.5, 3.5, 8, face);
+    oval(foot.x - side * 4.4, 3.2, 49, 2.2, 2, 3.5, face);
+    const shoulder = vec(side * 15, 60, -10);
+    oval(shoulder.x, shoulder.y, shoulder.z, 8, 7.5, 9, auburn);
+    const elbow = vec(side * 29, 53, -3), wrist = vec(side * 36, 69, -9);
+    const hand = new THREE.Group();
+    figure.add(hand);
+    oval(0, -1.1, 0.8, 4.7, 2.9, 3.2, face, hand);
+    for (const x of [-3, -1, 1, 3]) oval(x, 0.9, -1, 0.95, 2.0, 2.2, cheek, hand);
+    return {
+      side, shoulder, hand,
+      upper: limb(shoulder, elbow, 6, auburn),
+      fore: limb(elbow, wrist, 4.8, darkFur),
+      joint: oval(0, 0, 0, 6, 6, 6, auburn)
+    };
   });
   let state = "idle", progress = 0, started = 0, lastFrame = 0;
   function pose() {
     bar.position.set(0, 69 + 37*progress, -9 - 6*progress);
     for (const arm of arms) {
-      const wrist = vec(arm.side*31, bar.position.y, bar.position.z);
+      const wrist = vec(arm.side*36, bar.position.y, bar.position.z);
       const axis = wrist.clone().sub(arm.shoulder);
       const length = axis.length();
       axis.normalize();
       const bend = vec(arm.side, -0.5, 0.7);
       bend.addScaledVector(axis, -bend.dot(axis)).normalize();
       const elbow = arm.shoulder.clone().lerp(wrist, 0.5)
-        .addScaledVector(bend, Math.sqrt(Math.max(0, 26*26-length*length/4)));
+        .addScaledVector(bend, Math.sqrt(Math.max(0, 27*27-length*length/4)));
       place(arm.upper, arm.shoulder, elbow);
       place(arm.fore, elbow, wrist);
       arm.joint.position.copy(elbow);
