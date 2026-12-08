@@ -139,7 +139,7 @@
         <select id="units">
           <option value="lb">pounds</option><option value="kg">kilograms</option>
           <option value="banana">bananas</option><option value="gpu">NVIDIA RTX 5090s</option>
-          <option value="cash">dollars</option><option value="milk">gallons of milk</option>
+          <option value="cash">dollars</option>
         </select>
       </label>
     </div>
@@ -172,7 +172,7 @@
         function fitCamera() {
           var aspect = window.innerWidth / window.innerHeight;
           camera.aspect = aspect;
-          const wideLoad = ["banana", "gpu", "milk", "cash"].includes(document.querySelector("#units").value);
+          const wideLoad = ["banana", "gpu", "cash"].includes(document.querySelector("#units").value);
           var dist = wideLoad ? Math.max(420, 495 / aspect) : Math.max(330, 340 / aspect);
           orbit.position.y = wideLoad ? 72 : 55;
           if (!camera.position.z) {

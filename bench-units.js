@@ -8,8 +8,7 @@ export function installBenchUnits(bar, plates) {
     lb: [gramsPerPound, "lbs", 0],
     kg: [1000, "kg", 1],
     banana: [118 / 0.64, "bananas", 0],
-    gpu: [1826, "RTX 5090s", 1],
-    milk: [8.6 * gramsPerPound, "gallons of milk", 1]
+    gpu: [1826, "RTX 5090s", 1]
   };
   function part(parent, geometry, color, x = 0, y = 0, z = 0) {
     const item = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
@@ -58,25 +57,6 @@ export function installBenchUnits(bar, plates) {
     }
     part(group, new THREE.BoxGeometry(1.6, 18, 0.7), 0xc4c7bd, 0, 0, 2.5).rotation.z = -0.51;
   }
-  function milkJug(group) {
-    const body = new THREE.Shape();
-    body.moveTo(-5, 0);
-    body.lineTo(5, 0);
-    body.quadraticCurveTo(6, 0, 6, 2);
-    body.lineTo(6, 10);
-    body.lineTo(2, 16);
-    body.lineTo(-2, 16);
-    body.quadraticCurveTo(-5, 13, -5.5, 11);
-    body.lineTo(-6, 2);
-    body.quadraticCurveTo(-6, 0, -5, 0);
-    const handle = new THREE.Path();
-    handle.absellipse(3, 11, 1.15, 2.15, 0, Math.PI * 2, true, 0.4);
-    body.holes.push(handle);
-    part(group, new THREE.ExtrudeGeometry(body, {depth: 8, bevelThickness: 0.45,
-      bevelSize: 0.45, bevelSegments: 2}), 0xfffcf1, 0, 0, -4);
-    part(group, new THREE.CylinderGeometry(2.2, 2.2, 1.8, 16), 0x3377aa, 0, 17);
-    part(group, new THREE.BoxGeometry(7.5, 5.4, 0.25), 0x477da1, -0.6, 6.5, 4.5);
-  }
   function cashBundle(group) {
     const canvas = document.createElement("canvas");
     canvas.width = 256;
@@ -102,7 +82,7 @@ export function installBenchUnits(bar, plates) {
     top.rotation.x = -Math.PI / 2;
     top.material.map = texture;
   }
-  const builds = { banana: fruit, gpu: card, milk: milkJug, cash: cashBundle };
+  const builds = { banana: fruit, gpu: card, cash: cashBundle };
   const displays = new Map();
 
   // Settle each fruit onto the surface left by the last drop. Each sleeve
@@ -176,9 +156,6 @@ export function installBenchUnits(bar, plates) {
           (Math.floor(stack / 2) - 1) * 12);
         pose.rotation.set(-Math.PI / 2, 0, 0.025 * Math.sin(index));
         pose.scale.setScalar(0.63);
-      } else if (key === "milk") {
-        pose.position.set(side * (104 + (index % 4 - 1.5) * 15), 0.3, (Math.floor(index / 4) - 1.5) * 14);
-        pose.rotation.set(0, side * 0.18 + 0.12 * Math.sin(index), 0);
       } else {
         heaps[n % 2](pose, side);
       }
