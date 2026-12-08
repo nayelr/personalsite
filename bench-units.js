@@ -6,7 +6,7 @@ export function installBenchUnits(bar, plates) {
   const units = {
     lb: [gramsPerPound, "lbs", 0, ""],
     kg: [1000, "kg", 1, ""],
-    banana: [118, "bananas", 0, "118 g per medium peeled banana"],
+    banana: [118 / 0.64, "bananas", 0, "about 184 g per medium banana, peel included"],
     gpu: [1826, "RTX 5090s", 1, "1.826 kg per Founders Edition card"],
     milk: [8.6 * gramsPerPound, "gallons of milk", 1, "8.6 lbs per US gallon of whole milk"]
   };
