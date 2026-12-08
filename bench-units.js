@@ -4,11 +4,11 @@ import * as THREE from "./music/vendor/three.module.min.js";
 export function installBenchUnits(bar, plates) {
   const gramsPerPound = 453.59237;
   const units = {
-    lb: [gramsPerPound, "lbs", 0, ""],
-    kg: [1000, "kg", 1, ""],
-    banana: [118 / 0.64, "bananas", 0, "about 184 g per medium banana, peel included"],
-    gpu: [1826, "RTX 5090s", 1, "1.826 kg per Founders Edition card"],
-    milk: [8.6 * gramsPerPound, "gallons of milk", 1, "8.6 lbs per US gallon of whole milk"]
+    lb: [gramsPerPound, "lbs", 0],
+    kg: [1000, "kg", 1],
+    banana: [118 / 0.64, "bananas", 0],
+    gpu: [1826, "RTX 5090s", 1],
+    milk: [8.6 * gramsPerPound, "gallons of milk", 1]
   };
   function part(parent, geometry, color, x = 0, y = 0, z = 0) {
     const item = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
@@ -170,11 +170,10 @@ export function installBenchUnits(bar, plates) {
   const picker = document.querySelector("#units");
   function update() {
     const key = picker.value;
-    const [grams, label, digits, note] = units[key];
+    const [grams, label, digits] = units[key];
     const quantity = 285 * gramsPerPound / grams;
     const amount = quantity.toLocaleString("en-US", {maximumFractionDigits: digits});
     document.querySelector(".count").textContent = (key === "lb" ? "" : "≈ ") + amount + " " + label;
-    document.querySelector("#unit-note").textContent = note;
     plates.visible = !builds[key];
     for (const group of displays.values()) group.visible = false;
     if (builds[key]) display(key, Math.round(quantity)).visible = true;
