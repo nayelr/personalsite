@@ -330,9 +330,10 @@
         });
         canvas.addEventListener("pointermove", e => {
           if (e.pointerId !== pointer) return;
-          // Local camera axes keep drags consistent even after a full flip.
-          orbit.rotateY((lastX - e.clientX) * 0.008);
-          orbit.rotateX((lastY - e.clientY) * 0.008);
+          orbit.rotation.y += (lastX - e.clientX) * 0.008;
+          orbit.rotation.x = THREE.MathUtils.clamp(
+            orbit.rotation.x + (lastY - e.clientY) * 0.008, -Math.PI / 2, 0
+          );
           lastX = e.clientX;
           lastY = e.clientY;
         });
@@ -348,11 +349,10 @@
           renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        const vertical = new THREE.Vector3(0, 1, 0);
         function animate() {
           requestAnimationFrame(animate);
           if (pointer === null && performance.now() >= resumeAt) {
-            orbit.rotateOnWorldAxis(vertical, -0.0035);
+            orbit.rotation.y -= 0.0035;
           }
           renderer.render(scene, camera);
         }
