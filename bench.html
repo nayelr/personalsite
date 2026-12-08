@@ -159,13 +159,14 @@
           2000,
         );
 
-        // pull back further on narrow screens so the whole bench fits
+        // Eye position on the head end of the pad, looking up over the chest.
         function fitCamera() {
-          var aspect = window.innerWidth / window.innerHeight;
-          camera.aspect = aspect;
-          var dist = Math.max(330, 340 / aspect);
-          camera.position.set(0, 150, dist);
-          camera.lookAt(0, 55, 0);
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.fov = Math.max(85, THREE.MathUtils.radToDeg(
+            2 * Math.atan(1.55 / camera.aspect)
+          ));
+          camera.position.set(0, 55, -48);
+          camera.lookAt(0, 87, -22);
           camera.updateProjectionMatrix();
         }
         fitCamera();
@@ -296,31 +297,8 @@
           cyl(3.4, 2.8, BLUE, s * x);
         });
 
-        // ---- interaction: yaw drag + gentle auto-rotate ----
         const game = benchChallenge(THREE, rig, bar, mesh, renderer.domElement);
-        var yaw = 0.6;
-        var autoSpin = true;
-        var dragging = false;
-        var lastX = 0;
-
         renderer.domElement.style.touchAction = "none";
-        renderer.domElement.addEventListener("pointerdown", function (e) {
-          if (game.active) return;
-          dragging = true;
-          autoSpin = false;
-          lastX = e.clientX;
-        });
-        window.addEventListener("pointermove", function (e) {
-          if (!dragging) return;
-          yaw += (e.clientX - lastX) * 0.008;
-          lastX = e.clientX;
-        });
-        window.addEventListener("pointerup", function () {
-          dragging = false;
-          setTimeout(function () {
-            autoSpin = true;
-          }, 2500);
-        });
 
         window.addEventListener("resize", function () {
           fitCamera();
@@ -330,9 +308,6 @@
         function animate() {
           requestAnimationFrame(animate);
           game.update(performance.now());
-          if (game.active) yaw = 0.55;
-          else if (autoSpin && !dragging) yaw += 0.0035;
-          rig.rotation.y = yaw;
           renderer.render(scene, camera);
         }
         animate();
