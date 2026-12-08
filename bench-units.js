@@ -8,7 +8,7 @@ export function installBenchUnits(bar, plates) {
     kg: [1000, "kg", 1, ""],
     banana: [118, "bananas", 0, "118 g per medium peeled banana"],
     gpu: [1826, "RTX 5090s", 1, "1.826 kg per Founders Edition card"],
-    feather: [0.1, "feathers", 0, "0.1 g each · one plume represents 1,000 feathers"]
+    milk: [8.6 * gramsPerPound, "gallons of milk", 1, "8.6 lbs per US gallon of whole milk"]
   };
   function part(parent, geometry, color, x = 0, y = 0, z = 0) {
     const item = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
@@ -57,46 +57,66 @@ export function installBenchUnits(bar, plates) {
     }
     part(group, new THREE.BoxGeometry(1.6, 18, 0.7), 0xc4c7bd, 0, 0, 2.5).rotation.z = -0.51;
   }
-  function plume(group) {
-    const vane = new THREE.Shape();
-    vane.moveTo(0, -14);
-    vane.bezierCurveTo(-8, -10, -8, 1, -5, 8);
-    vane.lineTo(-3.4, 6.8);
-    vane.quadraticCurveTo(-4, 12, 2, 18);
-    vane.bezierCurveTo(11, 7, 9, -8, 0, -14);
-    part(group, new THREE.ExtrudeGeometry(vane, {depth: 0.6, bevelEnabled: false}), 0xf7f2de);
-    for (let i = 0; i < 6; i++) {
-      const y = -9 + i * 3.4;
-      for (const side of [-1, 1]) {
-        const barb = part(group, new THREE.BoxGeometry(0.3, 6, 0.4), 0xcabf9e, side*2.1, y+2, 0.8);
-        barb.rotation.z = -side * 0.72;
-      }
-    }
-    part(group, new THREE.CylinderGeometry(0.15, 0.55, 31, 6), 0xaf936a, 0, -2, 0.9);
+  function milkJug(group) {
+    const body = new THREE.Shape();
+    body.moveTo(-5, 0);
+    body.lineTo(5, 0);
+    body.quadraticCurveTo(6, 0, 6, 2);
+    body.lineTo(6, 10);
+    body.lineTo(2, 16);
+    body.lineTo(-2, 16);
+    body.quadraticCurveTo(-5, 13, -5.5, 11);
+    body.lineTo(-6, 2);
+    body.quadraticCurveTo(-6, 0, -5, 0);
+    const handle = new THREE.Path();
+    handle.absellipse(3, 11, 1.15, 2.15, 0, Math.PI * 2, true, 0.4);
+    body.holes.push(handle);
+    part(group, new THREE.ExtrudeGeometry(body, {depth: 8, bevelThickness: 0.45,
+      bevelSize: 0.45, bevelSegments: 2}), 0xfffcf1, 0, 0, -4);
+    part(group, new THREE.CylinderGeometry(2.2, 2.2, 1.8, 16), 0x3377aa, 0, 17);
+    part(group, new THREE.BoxGeometry(7.5, 5.4, 0.25), 0x477da1, -0.6, 6.5, 4.5);
   }
-  const builds = { banana: fruit, gpu: card, feather: plume };
+  const builds = { banana: fruit, gpu: card, milk: milkJug };
   const displays = new Map();
-  // Fill a broad bottom layer first and progressively narrow each tier.
-  // A sunflower spiral packs each tier without a visible square grid.
-  function pilePose(object, index, sideCount, side, feather) {
-    const tiers = feather ? 17 : 14;
-    const layer = Math.floor(tiers * (1 - Math.cbrt(1 - index / sideCount)));
-    const boundary = tier => Math.ceil(sideCount * (1 - (1 - tier / tiers) ** 3) - 1e-8);
-    const first = boundary(layer);
-    const capacity = Math.max(1, boundary(layer + 1) - first);
-    const fraction = Math.sqrt((index - first + 0.5) / capacity);
-    const angle = (index - first) * 2.399963 + layer * 0.83;
-    const radius = fraction * (1 - layer / tiers);
-    const noise = Math.sin(index * 47.31 + layer * 3.72);
-    object.position.set(side * (104 + 34 * radius * Math.cos(angle)),
-      2 + layer * (feather ? 4.5 : 3.1) + noise * 0.65, 38 * radius * Math.sin(angle));
-    if (feather) {
-      object.scale.setScalar(0.53);
-      object.rotation.set(0.85 + noise * 0.55, angle, noise * 0.75);
-    } else {
-      object.scale.setScalar(0.39 + 0.035 * noise);
-      object.rotation.set(noise * 0.68, angle + noise * 0.85, noise * 0.72);
+
+  // Settle each fruit onto the surface left by the last drop. Each sleeve
+  // has its own repeatable sequence, so neither heap mirrors the other.
+  function bananaHeap(seed) {
+    const grid = new Float32Array(30 * 30);
+    const cell = (v) => Math.max(0, Math.min(29, Math.floor(v / 3 + 15)));
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
+    return (pose, side) => {
+      // A dropped banana rolls off a peak into a nearby low spot.
+      let x = 0, z = 0, lowest = Infinity;
+      for (let trial = 0; trial < 9; trial++) {
+        const angle = random() * Math.PI * 2;
+        const dist = Math.sqrt(random());
+        const px = Math.cos(angle) * 35 * dist;
+        const pz = Math.sin(angle) * 39 * dist;
+        const score = grid[cell(px) + 30 * cell(pz)] + Math.hypot(px - side*5, pz + 4) * 0.95 + random()*4;
+        if (score < lowest) { lowest = score; x = px; z = pz; }
+      }
+      const yaw = random() * Math.PI * 2, scale = 0.63 + random() * 0.24;
+      const dx = Math.cos(yaw), dz = -Math.sin(yaw);
+      const footprint = [];
+      let support = 0;
+      for (let step = -3; step <= 3; step++) {
+        const t = step / 3;
+        const offset = 10 * scale * t;
+        const gx = x + dx * offset, gz = z + dz * offset;
+        const k = cell(gx) + 30 * cell(gz);
+        const sag = (1 - t*t) * 2.5;
+        support += (grid[k] + sag) / 7;
+        footprint.push([k, sag]);
+      }
+      for (const [k, sag] of footprint) grid[k] = Math.max(grid[k], support - sag + 4.5 * scale);
+      pose.rotation.set((random()-0.5)*1.2, yaw, (random()-0.5)*1.45, "YXZ");
+      pose.scale.setScalar(scale);
+      pose.position.set(side*104+x, support + 4*scale, z);
+    };
   }
   function display(key, count) {
     if (displays.has(key)) return displays.get(key);
@@ -109,6 +129,7 @@ export function installBenchUnits(bar, plates) {
       group.add(batch);
       return batch;
     });
+    const heaps = [bananaHeap(193), bananaHeap(829)];
     const pose = new THREE.Object3D();
     const matrix = new THREE.Matrix4();
     const tint = new THREE.Color();
@@ -122,16 +143,18 @@ export function installBenchUnits(bar, plates) {
           (Math.floor(stack / 2) - 1) * 12);
         pose.rotation.set(-Math.PI / 2, 0, 0.025 * Math.sin(index));
         pose.scale.setScalar(0.63);
+      } else if (key === "milk") {
+        pose.position.set(side * (104 + (index % 4 - 1.5) * 15), 0.3, (Math.floor(index / 4) - 1.5) * 14);
+        pose.rotation.set(0, side * 0.18 + 0.12 * Math.sin(index), 0);
       } else {
-        pilePose(pose, index, Math.ceil((count - (side > 0 ? 1 : 0)) / 2), side, key === "feather");
+        heaps[n % 2](pose, side);
       }
       pose.updateMatrix();
       instances.forEach((batch, i) => {
         batch.setMatrixAt(n, matrix.multiplyMatrices(pose.matrix, prototype.children[i].matrix));
       });
-      if (key !== "gpu") {
-        const shades = key === "banana" ? [0xffefae, 0xffffff, 0xffdf91, 0xe7efac] :
-          [0xf4e7d1, 0xffffff, 0xe2daca, 0xf4f3ea];
+      if (key === "banana") {
+        const shades = [0xffefae, 0xffffff, 0xffdf91, 0xe7efac];
         instances[0].setColorAt(n, tint.setHex(shades[index % shades.length]));
       }
     }
@@ -154,7 +177,7 @@ export function installBenchUnits(bar, plates) {
     document.querySelector("#unit-note").textContent = note;
     plates.visible = !builds[key];
     for (const group of displays.values()) group.visible = false;
-    if (builds[key]) display(key, Math.round(quantity / (key === "feather" ? 1000 : 1))).visible = true;
+    if (builds[key]) display(key, Math.round(quantity)).visible = true;
   }
   picker.addEventListener("change", update);
   update();
