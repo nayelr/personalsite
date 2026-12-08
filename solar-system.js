@@ -37,6 +37,7 @@ export function addSolarSystem(globe, zoomHint) {
   }
   shadeMoon();
   const lunarMap = new Image();
+  lunarMap.crossOrigin = "anonymous";
   lunarMap.onload = () => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -182,8 +183,12 @@ export function addSolarSystem(globe, zoomHint) {
     controls.rotateSpeed = Math.min(1, controls.rotateSpeed);
     // globe.gl can reset its clipping plane after the country geometry loads.
     const far = Math.max(280000, distance + galaxyRadius * 2);
-    if (camera.far < far) {
-      camera.far = far;
+    // Keep enough depth precision to separate land, borders, and ocean at every scale.
+    // The small cap near Earth still permits close inspection of its surface.
+    const near = Math.max(0.1, distance * 0.005);
+    if (camera.near !== near || camera.far < far) {
+      camera.near = near;
+      camera.far = Math.max(camera.far, far);
       camera.updateProjectionMatrix();
     }
     // Translate camera and pivot together to keep zoom continuous in both directions.

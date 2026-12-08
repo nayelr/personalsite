@@ -7,7 +7,7 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
   const figure = new THREE.Group();
   rig.add(figure);
   figure.visible = false;
-  const auburn = 0xad5228, darkFur = 0x823b20, face = 0x47342d, cheek = 0x695048, muzzle = 0x977768;
+  const auburn = 0xd36b32, darkFur = 0x84391e, face = 0x47342d, cheek = 0x53403b, muzzle = 0x977768;
   const up = new THREE.Vector3(0, 1, 0);
   const vec = (x, y, z) => new THREE.Vector3(x, y, z);
   function oval(x, y, z, rx, ry, rz, color, parent = figure) {
@@ -23,19 +23,23 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
     segment.quaternion.setFromUnitVectors(up, dir.normalize());
   }
   function limb(a, b, radius, color) {
-    const part = mesh(new THREE.CylinderGeometry(radius, radius, 1, 14), color, figure);
+    const profile = [[0, -0.5], [0.76, -0.48], [1.05, -0.31], [1.12, -0.12],
+      [1.02, 0.09], [0.8, 0.32], [0.69, 0.47], [0, 0.5]];
+    const outline = profile.map(([width, height]) => new THREE.Vector2(width * radius, height));
+    const part = mesh(new THREE.LatheGeometry(outline, 20), color, figure);
     place(part, a, b);
     return part;
   }
   // The face tilts toward the bar. Wide cheek pads frame a short, bare muzzle.
   const head = new THREE.Group();
   head.position.set(0, 63, -30);
-  head.rotation.x = 0.5;
+  head.rotation.x = 0.78;
+  head.scale.setScalar(1.18);
   figure.add(head);
   oval(0, 0, 0, 11, 11, 12, auburn, head);
   oval(0, 8, 1, 8, 4.8, 8, face, head);
   for (const side of [-1, 1]) {
-    oval(side * 8, 6, 1, 5.2, 3.8, 8.1, cheek, head);
+    oval(side * 8.3, 7, 0, 6.3, 4.3, 8.7, cheek, head);
     oval(side * 3.1, 12, -1.6, 1.0, 0.9, 1.1, 0x211813, head);
     for (let i = 0; i < 3; i++) {
       const fringe = mesh(new THREE.ConeGeometry(2.8, 8, 7), i === 1 ? auburn : darkFur, head);
@@ -43,12 +47,26 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
       fringe.rotation.x = 1.9;
       fringe.rotation.z = -side * 0.3;
     }
+    // A copper ruff wraps the outside of each bare cheek flange.
+    for (let i = 0; i < 5; i++) {
+      const angle = i * 0.45 - 0.75;
+      const lock = oval(side * (8 + 5.7 * Math.cos(angle)), 4.2,
+        1 + 8.6 * Math.sin(angle), 2, 2.7, 4.1,
+        i % 2 ? 0xb85324 : 0xce682e, head);
+      lock.rotation.y = side * (0.32 + i * 0.12);
+    }
+    oval(side * 1.35, 14.95, 2.65, 0.63, 0.45, 0.65, 0x251d1a, head);
     const brow = oval(side * 3.2, 12, -3.6, 3.4, 1.1, 1.4, darkFur, head);
     brow.rotation.y = side * 0.12;
   }
   oval(0, 11.8, 3.6, 5.8, 3.1, 4.1, muzzle, head);
   oval(0, 14, 2.1, 3, 1.2, 1.8, face, head);
   oval(0, 4, 9, 6.8, 5.2, 5.2, darkFur, head);
+  for (let i = -2; i <= 2; i++) {
+    const beard = oval(i * 2.15, 5.6, 10.5 - Math.abs(i), 2.4, 2.8,
+      6.5 - Math.abs(i), i % 2 ? darkFur : 0xa94c21, head);
+    beard.rotation.y = i * 0.12;
+  }
   oval(0, 57, 0, 18, 10, 21, auburn);
   oval(0, 56, 20, 13, 8, 16, darkFur);
   const arms = [-1, 1].map(side => {
@@ -59,6 +77,11 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
     oval(foot.x - side * 4.4, 3.2, 49, 2.2, 2, 3.5, face);
     const shoulder = vec(side * 15, 60, -10);
     oval(shoulder.x, shoulder.y, shoulder.z, 8, 7.5, 9, auburn);
+    for (let i = 0; i < 4; i++) {
+      const mantle = oval(side * (14 + i * 1.3), 63 - i * 0.8, -7 + i,
+        3.1, 4.5, 8 - i * 0.6, i % 2 ? 0xb95627 : 0xd57135);
+      mantle.rotation.x = -0.32;
+    }
     const elbow = vec(side * 29, 53, -3), wrist = vec(side * 36, 69, -9);
     const hand = new THREE.Group();
     figure.add(hand);
@@ -101,7 +124,7 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
       state = "lifting";
       started = lastFrame = performance.now();
     }
-    progress = Math.min(1, progress + 0.095);
+    progress = Math.min(1, progress + 0.068);
     pose();
     if (progress === 1) finish(true);
   }
@@ -130,10 +153,10 @@ export function benchChallenge(THREE, rig, bar, mesh, canvas) {
     get active() { return state !== "idle"; },
     update(now) {
       if (state !== "lifting") return;
-      progress = Math.max(0, progress - (now-lastFrame)*0.00017);
+      progress = Math.max(0, progress - Math.max(0, now-lastFrame) * (0.00018 + 0.000065 * Math.sin(Math.PI * progress)));
       lastFrame = now;
       pose();
-      if (now-started > 7000) finish(false);
+      if (now-started > 6000) finish(false);
     }
   };
 }
