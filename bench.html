@@ -168,9 +168,10 @@
         function fitCamera() {
           var aspect = window.innerWidth / window.innerHeight;
           camera.aspect = aspect;
-          var dist = Math.max(330, 340 / aspect);
+          const wideLoad = ["banana", "gpu", "feather"].includes(document.querySelector("#units").value);
+          var dist = wideLoad ? Math.max(420, 495 / aspect) : Math.max(330, 340 / aspect);
           camera.position.set(0, 150, dist);
-          camera.lookAt(0, 55, 0);
+          camera.lookAt(0, wideLoad ? 72 : 55, 0);
           camera.updateProjectionMatrix();
         }
         fitCamera();
@@ -305,6 +306,7 @@
         });
 
         installBenchUnits(bar, plateGroup);
+        document.querySelector("#units").addEventListener("change", fitCamera);
 
         // ---- interaction: yaw drag + gentle auto-rotate ----
         var yaw = 0.6;
