@@ -59,6 +59,7 @@
       }
 
       h1 .count {
+        display: inline-block;
         font-weight: 700;
       }
 
@@ -117,17 +118,33 @@
           line-height: 1.2;
         }
       }
+      .units-panel { position: fixed; bottom: max(1.5rem, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; pointer-events: none; }
+      .unit-picker { position: relative; display: inline-flex; align-items: center; gap: .55rem; padding: .7rem 1rem; border: 1px solid #a59e90; border-radius: 2rem; background: #eeeae2; font-size: .95rem; pointer-events: auto; }
+      .unit-picker:focus-within { outline: 2px solid #526b91; outline-offset: 3px; }
+      .unit-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
+      #unit-note { min-height: 1.3em; margin: 0 0 .65rem; font-size: .82rem; color: #584f43; }
     </style>
   </head>
   <body>
     <div class="top-bar">
       <a href="./index.html">&larr; back</a>
-      <h1>current bench press: <span class="count">285 lbs</span></h1>
+      <h1>current bench press: <span class="count" aria-live="polite">285 lbs</span></h1>
     </div>
 
     <div id="scene"></div>
 
+    <div class="units-panel">
+      <p id="unit-note"></p>
+      <label class="unit-picker">change units <span aria-hidden="true">⌄</span>
+        <select id="units" aria-describedby="unit-note">
+          <option value="lb">pounds</option><option value="kg">kilograms</option>
+          <option value="banana">bananas</option><option value="gpu">NVIDIA RTX 5090s</option>
+          <option value="feather">feathers</option>
+        </select>
+      </label>
+    </div>
     <script type="module">
+      import { installBenchUnits } from "./bench-units.js";
       import * as THREE from "./music/vendor/three.module.min.js";
       (function () {
         var PAPER = 0xe8e4dc;
@@ -254,6 +271,9 @@
           return m;
         }
 
+        const plateGroup = new THREE.Group();
+        bar.add(plateGroup);
+
         // shaft
         cyl(1.5, 152, STEEL, 0);
 
@@ -273,9 +293,9 @@
           var x = 81;
           plates.forEach(function (p) {
             x += p.t / 2;
-            var plate = cyl(p.r, p.t, p.c, s * x);
+            var plate = cyl(p.r, p.t, p.c, s * x, plateGroup);
             // thin rim accent
-            var rim = cyl(p.r + 0.01, p.t * 0.35, INK, s * x);
+            var rim = cyl(p.r + 0.01, p.t * 0.35, INK, s * x, plateGroup);
             x += p.t / 2 + 0.8;
           });
 
@@ -283,6 +303,8 @@
           x += 1.4;
           cyl(3.4, 2.8, BLUE, s * x);
         });
+
+        installBenchUnits(bar, plateGroup);
 
         // ---- interaction: yaw drag + gentle auto-rotate ----
         var yaw = 0.6;
