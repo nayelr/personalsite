@@ -119,6 +119,7 @@
         }
       }
       .units-panel { position: fixed; bottom: max(1.5rem, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; pointer-events: none; }
+      #cash-note { margin: 0 0 .55rem; font-size: .85rem; color: #584f43; }
       .unit-picker { position: relative; display: inline-flex; align-items: center; gap: .55rem; padding: .7rem 1rem; border: 1px solid #a59e90; border-radius: 2rem; background: #eeeae2; font-size: .95rem; pointer-events: auto; }
       .unit-picker:focus-within { outline: 2px solid #526b91; outline-offset: 3px; }
       .unit-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
@@ -133,11 +134,12 @@
     <div id="scene"></div>
 
     <div class="units-panel">
+      <p id="cash-note" hidden>all $100 bills</p>
       <label class="unit-picker">change units <span aria-hidden="true">⌄</span>
         <select id="units">
           <option value="lb">pounds</option><option value="kg">kilograms</option>
           <option value="banana">bananas</option><option value="gpu">NVIDIA RTX 5090s</option>
-          <option value="milk">gallons of milk</option>
+          <option value="cash">dollars</option><option value="milk">gallons of milk</option>
         </select>
       </label>
     </div>
@@ -166,7 +168,7 @@
         function fitCamera() {
           var aspect = window.innerWidth / window.innerHeight;
           camera.aspect = aspect;
-          const wideLoad = ["banana", "gpu", "milk"].includes(document.querySelector("#units").value);
+          const wideLoad = ["banana", "gpu", "milk", "cash"].includes(document.querySelector("#units").value);
           var dist = wideLoad ? Math.max(420, 495 / aspect) : Math.max(330, 340 / aspect);
           camera.position.set(0, 150, dist);
           camera.lookAt(0, wideLoad ? 72 : 55, 0);

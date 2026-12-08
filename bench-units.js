@@ -4,6 +4,7 @@ import * as THREE from "./music/vendor/three.module.min.js";
 export function installBenchUnits(bar, plates) {
   const gramsPerPound = 453.59237;
   const units = {
+    cash: [1, "dollars", 0], // Approximate grams per bill.
     lb: [gramsPerPound, "lbs", 0],
     kg: [1000, "kg", 1],
     banana: [118 / 0.64, "bananas", 0],
@@ -76,7 +77,32 @@ export function installBenchUnits(bar, plates) {
     part(group, new THREE.CylinderGeometry(2.2, 2.2, 1.8, 16), 0x3377aa, 0, 17);
     part(group, new THREE.BoxGeometry(7.5, 5.4, 0.25), 0x477da1, -0.6, 6.5, 4.5);
   }
-  const builds = { banana: fruit, gpu: card, milk: milkJug };
+  function cashBundle(group) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 112;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#e1e7cf";
+    ctx.fillRect(0, 0, 256, 112);
+    ctx.strokeStyle = "#60785b";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(6, 6, 244, 100);
+    ctx.fillStyle = "#3b5c49";
+    ctx.font = "bold 55px Georgia";
+    ctx.fillText("100", 18, 75);
+    ctx.font = "bold 24px Georgia";
+    ctx.fillText("100", 200, 34);
+    ctx.fillStyle = "#ecd399";
+    ctx.fillRect(141, 0, 32, 112);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    part(group, new THREE.BoxGeometry(18, 1.25, 7.8), 0xbfc9ae, 0, 0.625);
+    part(group, new THREE.BoxGeometry(2.25, 1.3, 7.85), 0xe6cd92, 2.1, 0.65);
+    const top = part(group, new THREE.PlaneGeometry(18, 7.8), 0xffffff, 0, 1.32);
+    top.rotation.x = -Math.PI / 2;
+    top.material.map = texture;
+  }
+  const builds = { banana: fruit, gpu: card, milk: milkJug, cash: cashBundle };
   const displays = new Map();
 
   // Settle each fruit onto the surface left by the last drop. Each sleeve
@@ -118,8 +144,9 @@ export function installBenchUnits(bar, plates) {
       pose.position.set(side*104+x, support + 4*scale, z);
     };
   }
-  function display(key, count) {
+  function display(key, quantity) {
     if (displays.has(key)) return displays.get(key);
+    const count = key === "cash" ? Math.ceil(quantity / 100) : quantity;
     const group = new THREE.Group();
     const prototype = new THREE.Group();
     builds[key](prototype);
@@ -136,7 +163,13 @@ export function installBenchUnits(bar, plates) {
     for (let n = 0; n < count; n++) {
       const side = n % 2 ? 1 : -1;
       const index = Math.floor(n / 2);
-      if (key === "gpu") {
+      if (key === "cash") {
+        const slot = index % 32, tier = Math.floor(index / 32);
+        pose.position.set(side * (104 + (slot % 4 - 1.5) * 18.6), tier * 1.33,
+          (Math.floor(slot / 4) - 3.5) * 8.45);
+        pose.rotation.y = 0.026 * Math.sin(index * 17 + side);
+        pose.scale.y = Math.min(100, quantity - n * 100) / 100;
+      } else if (key === "gpu") {
         // Six short stacks per sleeve, with the fan faces pointing up.
         const stack = index % 6, level = Math.floor(index / 6);
         pose.position.set(side * (89 + (stack % 2) * 25), 3 + level * 3.4,
@@ -173,7 +206,10 @@ export function installBenchUnits(bar, plates) {
     const [grams, label, digits] = units[key];
     const quantity = 285 * gramsPerPound / grams;
     const amount = quantity.toLocaleString("en-US", {maximumFractionDigits: digits});
-    document.querySelector(".count").textContent = (key === "lb" ? "" : "≈ ") + amount + " " + label;
+    document.querySelector(".count").textContent = key === "cash"
+      ? "≈ $" + (Math.round(quantity) * 100).toLocaleString("en-US")
+      : (key === "lb" ? "" : "≈ ") + amount + " " + label;
+    document.querySelector("#cash-note").hidden = key !== "cash";
     plates.visible = !builds[key];
     for (const group of displays.values()) group.visible = false;
     if (builds[key]) display(key, Math.round(quantity)).visible = true;
