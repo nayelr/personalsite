@@ -117,6 +117,12 @@
           line-height: 1.2;
         }
       }
+      .rep-controls { position: fixed; bottom: max(7vh, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 2; text-align: center; width: min(90%, 320px); }
+      #rep-status { margin: 0 0 10px; font-size: 1rem; }
+      #rep-meter { width: 100px; height: 3px; margin: 0 auto 14px; background: #cdc7bb; border-radius: 3px; overflow: hidden; }
+      #rep-meter span { display: block; height: 100%; background: #536f91; transform-origin: left; }
+      #try-rep { font: inherit; font-size: 1.05rem; color: inherit; background: #edeae4; border: 1px solid #aaa397; border-radius: 999px; min-width: 90px; min-height: 44px; cursor: pointer; touch-action: manipulation; user-select: none; }
+      #try-rep:active { background: #d8d2c8; }
     </style>
   </head>
   <body>
@@ -127,8 +133,14 @@
 
     <div id="scene"></div>
 
-    <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
-    <script>
+    <div class="rep-controls">
+      <p id="rep-status" role="status"></p>
+      <div id="rep-meter" hidden aria-hidden="true"><span></span></div>
+      <button id="try-rep" type="button">try me</button>
+    </div>
+    <script type="module">
+      import * as THREE from "./music/vendor/three.module.min.js";
+      import { benchChallenge } from "./bench-game.js";
       (function () {
         var PAPER = 0xe8e4dc;
         var INK = 0x2a2a2a;
@@ -285,6 +297,7 @@
         });
 
         // ---- interaction: yaw drag + gentle auto-rotate ----
+        const game = benchChallenge(THREE, rig, bar, mesh, renderer.domElement);
         var yaw = 0.6;
         var autoSpin = true;
         var dragging = false;
@@ -292,6 +305,7 @@
 
         renderer.domElement.style.touchAction = "none";
         renderer.domElement.addEventListener("pointerdown", function (e) {
+          if (game.active) return;
           dragging = true;
           autoSpin = false;
           lastX = e.clientX;
@@ -315,7 +329,9 @@
 
         function animate() {
           requestAnimationFrame(animate);
-          if (autoSpin && !dragging) yaw += 0.0035;
+          game.update(performance.now());
+          if (game.active) yaw = 0.68;
+          else if (autoSpin && !dragging) yaw += 0.0035;
           rig.rotation.y = yaw;
           renderer.render(scene, camera);
         }
