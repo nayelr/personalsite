@@ -1,7 +1,9 @@
 import * as THREE from "./vendor/three.module.min.js";
 
+import { playback as audio } from "./playback.js";
+
 const stage = document.getElementById("stage");
-const audio = document.getElementById("track");
+
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera();
 camera.position.set(.6, 8, 4.6);
@@ -147,7 +149,7 @@ function dragAngle(event) {
 canvas.addEventListener("pointerdown", event => {
   if (!event.isPrimary || event.button !== 0) return;
   ignoreClick = false;
-  if (controlAt(event) !== "needle" || !Number.isFinite(audio.duration)) return;
+  if (controlAt(event) !== "needle" || !audio.duration) return;
   drag = {id:event.pointerId, offset:arm.rotation.y-pointerAngle(), src:audio.currentSrc};
   ignoreClick = true;
   canvas.setPointerCapture(event.pointerId);
@@ -163,10 +165,10 @@ canvas.addEventListener("pointermove", event => {
 });
 canvas.addEventListener("pointerup", event => {
   if (drag?.id !== event.pointerId) return;
-  if (drag.src === audio.currentSrc && Number.isFinite(audio.duration)) {
+  if (drag.src === audio.currentSrc && audio.duration > 0) {
     arm.rotation.y = dragAngle(event);
     const fraction = (arm.rotation.y-outerAngle)/(innerAngle-outerAngle);
-    audio.currentTime = fraction*Math.max(0,audio.duration-.1);
+    audio.seek(fraction*Math.max(0,audio.duration-.1));
   }
   canvas.releasePointerCapture(event.pointerId);
 });
@@ -177,7 +179,14 @@ canvas.addEventListener("lostpointercapture", () => {
 canvas.addEventListener("click", event => {
   if (ignoreClick) return;
   const control = controlAt(event);
-  if (control === "toggle" || control === "next") document.getElementById(control).click();
+  if (control === "toggle") audio.toggle();
+  if (control === "next") audio.next();
+});
+stage.addEventListener("keydown", event => {
+  if (event.code !== "Space" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  if (event.repeat) return;
+  if (event.code === "Space") audio.toggle(); else audio.next();
 });
 disc(.045,.018,surface(0xb25b32),1.83,.326,1.38);
 function resize(){
@@ -192,7 +201,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let last=performance.now(), speed=0;
 renderer.setAnimationLoop(now=>{
   const dt=Math.min((now-last)/1000,.06);last=now;
-  const playing=!audio.paused && !audio.ended && audio.readyState>=2;
+  const playing=audio.playing;
   speed=THREE.MathUtils.damp(speed,playing?3.49:0,3,dt);
   if(!reduced.matches)vinyl.rotation.y-=speed*dt;
   if (!drag) {

@@ -17,9 +17,10 @@
     footer { border-top: 1px solid #c4bdb0; display: flex; align-items: center; gap: 1rem; padding: 1.25rem .1rem }
     h1 { font-weight: normal; margin: 0; font-size: clamp(1.7rem,4vw,2.5rem); letter-spacing: -.035em }
     p { margin: .3rem 0 0; color: #645e55 }
-    button { font: inherit; color: inherit; border: 1px solid #9f978a; border-radius: 2em; padding: .6em 1em; background: transparent; min-height: 44px; cursor: pointer }
-    #toggle { margin-left: auto }
+
+
     .hint { font-size: .8rem; text-align: center; margin: 0 0 1rem }
+    #recording { display: block; margin: 1rem auto; width: min(100%, 360px); height: 204px; border: 0; border-radius: 8px; }
     .source { font-size: .88rem }
     #error:empty { display: none }
   </style>
@@ -27,79 +28,15 @@
 <body>
   <main>
     <nav><a href="/">← nayel rehman</a></nav>
-    <div id="stage" role="img" aria-label="Walnut record player with Moon River on the turntable"></div>
-    <p class="hint">drag the needle to seek · tap the vinyl to play or pause · tap the dial to skip</p>
+    <div id="stage" tabindex="0" aria-describedby="controls-hint" role="group" aria-label="Walnut record player with Moon River on the turntable"></div>
+    <p id="controls-hint" class="hint">drag the needle to seek · tap the vinyl to play or pause · tap the dial to skip · keyboard: space / right arrow</p>
     <footer>
       <div><h1>moon river</h1><p>frank ocean</p></div>
-      <button id="toggle" type="button">play preview</button>
-      <button id="next" type="button" aria-label="next track">next</button>
     </footer>
     <a class="source" href="https://open.spotify.com/track/41cpvQ2GyGb2BRdIRSsTqK">full track on spotify ↗</a>
     <p id="error" role="status"></p>
-    <audio id="track" preload="auto"></audio>
+    <div id="recording"></div>
   </main>
-  <script>
-    const track = document.getElementById("track");
-    const toggle = document.getElementById("toggle");
-    const error = document.getElementById("error");
-    function play() {
-      error.textContent = "";
-      return track.play().catch(reason => {
-        if (reason.name !== "NotAllowedError" && reason.name !== "AbortError") {
-          error.textContent = "preview unavailable. listen on spotify above.";
-        }
-      });
-    }
-    const songs = [
-  {
-    "title": "moon river",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/8d/f7/5e8df7d6-b37d-4f60-5c8f-1bed12d02f57/mzaf_1175748968697392479.plus.aac.p.m4a",
-    "link": "https://open.spotify.com/track/41cpvQ2GyGb2BRdIRSsTqK"
-  },
-  {
-    "title": "good guy",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/d4/24/49d424d4-497a-91b1-1eeb-21297b388039/mzaf_2809852115452507548.plus.aac.p.m4a",
-    "link": "https://open.spotify.com/track/2JUqYobT8NvARdPmc4ES2x"
-  },
-  {
-    "title": "white ferrari",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b6/94/4d/b6944d5f-b66c-ef53-6fd5-8f0aaa92846c/mzaf_16355860049074950110.plus.aac.p.m4a",
-    "link": "https://open.spotify.com/track/2LMkwUfqC6S6s6qDVlEuzV"
-  },
-  {
-    "title": "ivy",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/16/73/d7/1673d707-48e2-01fc-95de-1167d0e56b0a/mzaf_16050809593139320086.plus.aac.p.m4a",
-    "link": "https://open.spotify.com/track/2ZWlPOoWh0626oTaHrnl2a"
-  },
-  {
-    "title": "futura free",
-    "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8d/7b/53/8d7b53ed-1a6c-d87d-459a-f51854bd1500/mzaf_2220082779574598131.plus.aac.p.m4a",
-    "link": "https://open.spotify.com/track/5k8LB57xOq8UUNVaKWSqrf"
-  }
-];
-    let current = 0;
-    function selectSong(index) {
-      current = index;
-      const song = songs[index];
-      const title = song.title;
-      document.querySelector("h1").textContent = title;
-      document.title = title + " · nayel rehman";
-      document.getElementById("stage").setAttribute("aria-label", title + " on the walnut turntable");
-      document.querySelector(".source").href = song.link;
-      track.src = song.preview;
-      window.dispatchEvent(new Event("songchange"));
-      play();
-    }
-    document.getElementById("next").addEventListener("click", () => selectSong((current + 1) % songs.length));
-    toggle.addEventListener("click", () => track.paused ? play() : track.pause());
-    track.addEventListener("play", () => { toggle.textContent = "pause"; });
-    track.addEventListener("pause", () => { toggle.textContent = "play preview"; });
-    track.addEventListener("ended", () => {
-      if (current + 1 < songs.length) selectSong(current + 1);
-      else toggle.textContent = "replay preview";
-    });
-    selectSong(0);
-  </script>
   <script type="module" src="/music/turntable.js"></script>
 </body>
 </html>
