@@ -164,14 +164,22 @@
           2000,
         );
 
+        const orbit = new THREE.Group();
+        orbit.add(camera);
+        scene.add(orbit);
+
         // pull back further on narrow screens so the whole bench fits
         function fitCamera() {
           var aspect = window.innerWidth / window.innerHeight;
           camera.aspect = aspect;
           const wideLoad = ["banana", "gpu", "milk", "cash"].includes(document.querySelector("#units").value);
           var dist = wideLoad ? Math.max(420, 495 / aspect) : Math.max(330, 340 / aspect);
-          camera.position.set(0, 150, dist);
-          camera.lookAt(0, wideLoad ? 72 : 55, 0);
+          orbit.position.y = wideLoad ? 72 : 55;
+          if (!camera.position.z) {
+            orbit.rotation.order = "YXZ";
+            orbit.rotation.set(-Math.atan2(150 - orbit.position.y, dist), -0.6, 0);
+          }
+          camera.position.z = Math.hypot(dist, 150 - orbit.position.y);
           camera.updateProjectionMatrix();
         }
         fitCamera();
@@ -308,28 +316,31 @@
         installBenchUnits(bar, plateGroup);
         document.querySelector("#units").addEventListener("change", fitCamera);
 
-        // ---- interaction: yaw drag + gentle auto-rotate ----
-        var yaw = 0.6;
-        var autoSpin = true;
-        var dragging = false;
-        var lastX = 0;
-
-        renderer.domElement.style.touchAction = "none";
-        renderer.domElement.addEventListener("pointerdown", function (e) {
-          dragging = true;
-          autoSpin = false;
+        const canvas = renderer.domElement;
+        canvas.style.touchAction = "none";
+        canvas.style.cursor = "grab";
+        let pointer = null, lastX = 0, lastY = 0, resumeAt = 0;
+        canvas.addEventListener("pointerdown", e => {
+          if (pointer !== null || e.button !== 0) return;
+          pointer = e.pointerId;
+          canvas.setPointerCapture(pointer);
+          canvas.style.cursor = "grabbing";
           lastX = e.clientX;
+          lastY = e.clientY;
         });
-        window.addEventListener("pointermove", function (e) {
-          if (!dragging) return;
-          yaw += (e.clientX - lastX) * 0.008;
+        canvas.addEventListener("pointermove", e => {
+          if (e.pointerId !== pointer) return;
+          // Local camera axes keep drags consistent even after a full flip.
+          orbit.rotateY((lastX - e.clientX) * 0.008);
+          orbit.rotateX((lastY - e.clientY) * 0.008);
           lastX = e.clientX;
+          lastY = e.clientY;
         });
-        window.addEventListener("pointerup", function () {
-          dragging = false;
-          setTimeout(function () {
-            autoSpin = true;
-          }, 2500);
+        canvas.addEventListener("lostpointercapture", e => {
+          if (e.pointerId !== pointer) return;
+          pointer = null;
+          canvas.style.cursor = "grab";
+          resumeAt = performance.now() + 2500;
         });
 
         window.addEventListener("resize", function () {
@@ -337,10 +348,12 @@
           renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
+        const vertical = new THREE.Vector3(0, 1, 0);
         function animate() {
           requestAnimationFrame(animate);
-          if (autoSpin && !dragging) yaw += 0.0035;
-          rig.rotation.y = yaw;
+          if (pointer === null && performance.now() >= resumeAt) {
+            orbit.rotateOnWorldAxis(vertical, -0.0035);
+          }
           renderer.render(scene, camera);
         }
         animate();
